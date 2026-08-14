@@ -5,7 +5,8 @@ import SwiftUI
 struct CitadelShellView: View {
     @EnvironmentObject var state: AppState
     @EnvironmentObject var cowork: CoworkState
-    @EnvironmentObject var fortress: FortressViewModel
+    @EnvironmentObject var keepOS: KeepOSState
+    let fortress: FortressViewModel
     @EnvironmentObject var router: CitadelShellRouter
     @AppStorage("citadel.locale") private var localeRaw = CitadelLocale.current.rawValue
     @AppStorage("citadel.fortress.summaryBarVisible") private var summaryBarVisible = true
@@ -66,12 +67,29 @@ struct CitadelShellView: View {
                     .zIndex(300)
                     .animation(.spring(response: 0.34, dampingFraction: 0.86), value: cowork.activeConfirmation?.callID)
                 }
+
+                if keepOS.showCommandBar {
+                    Color.black.opacity(0.45)
+                        .ignoresSafeArea()
+                        .onTapGesture { keepOS.showCommandBar = false }
+                        .zIndex(400)
+                    KeepOSCommandBar(isPresented: $keepOS.showCommandBar)
+                        .environmentObject(keepOS)
+                        .environmentObject(cowork)
+                        .environmentObject(router)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .zIndex(401)
+                }
             }
             .animation(.easeInOut(duration: 0.22), value: summaryBarVisible)
             .onAppear {
                 updatePalette()
+                fortress.setPresentationActive(router.section == .fortress)
             }
-            .onChange(of: router.section) { _ in updatePalette() }
+            .onChange(of: router.section) { _, section in
+                updatePalette()
+                fortress.setPresentationActive(section == .fortress)
+            }
             .onChange(of: router.fortressMode) { _ in updatePalette() }
             .onChange(of: router.coworkMode) { mode in
                 cowork.closeConversation()
@@ -132,6 +150,8 @@ struct CitadelShellView: View {
 
     private var contextualHelpTopic: String {
         switch router.coworkMode {
+        case .missionControl: return "ask-start"
+        case .projects, .goals, .tasks, .memory, .workflows, .analytics: return "ask-start"
         case .home: return "ask-start"
         case .sessions: return "sessions"
         case .assistants: return "assistants"
@@ -154,7 +174,14 @@ struct CitadelShellView: View {
             }
         case .cowork:
             switch router.coworkMode {
+            case .missionControl: return "\(L10n.keep) · \(L10n.keepOSMissionControl)"
             case .home: return L10n.keepSubtitleAsk
+            case .projects: return "\(L10n.keep) · \(L10n.keepOSProjects)"
+            case .goals: return "\(L10n.keep) · \(L10n.keepOSGoals)"
+            case .tasks: return "\(L10n.keep) · \(L10n.keepOSTasks)"
+            case .memory: return "\(L10n.keep) · \(L10n.keepOSMemory)"
+            case .workflows: return "\(L10n.keep) · \(L10n.keepOSWorkflows)"
+            case .analytics: return "\(L10n.keep) · \(L10n.keepOSAnalytics)"
             case .sessions: return "\(L10n.keep) · \(L10n.coworkSessions)"
             case .assistants: return "\(L10n.keep) · \(L10n.coworkAssistants)"
             case .teams: return "\(L10n.keep) · \(L10n.coworkTeams)"
@@ -219,8 +246,22 @@ struct CitadelShellView: View {
                     CoworkConversationView()
                 } else {
                     switch router.coworkMode {
+                    case .missionControl:
+                        MissionControlView()
                     case .home:
                         CoworkHomeView()
+                    case .projects:
+                        ProjectsView()
+                    case .goals:
+                        GoalsView()
+                    case .tasks:
+                        TasksView()
+                    case .memory:
+                        MemoryView()
+                    case .workflows:
+                        WorkflowStudioView()
+                    case .analytics:
+                        AnalyticsView()
                     case .sessions:
                         CoworkSessionsView()
                     case .teams:

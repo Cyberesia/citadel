@@ -2,23 +2,33 @@ import SwiftUI
 
 public struct LivingCanvas<Content: View>: View {
     let palette: ExtractedPalette
-    @ViewBuilder let content: () -> Content
+    let content: Content
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var phase: Float = 0
-
-    public init(palette: ExtractedPalette, @ViewBuilder content: @escaping () -> Content) {
+    public init(palette: ExtractedPalette, @ViewBuilder content: () -> Content) {
         self.palette = palette
-        self.content = content
+        self.content = content()
     }
 
     public var body: some View {
         ZStack {
-            baseWash
+            LivingCanvasBackdrop(palette: palette)
                 .allowsHitTesting(false)
+            content
+        }
+    }
+}
+
+/// Isolated so the repeating mesh animation cannot rebuild the window contents.
+private struct LivingCanvasBackdrop: View {
+    let palette: ExtractedPalette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var phase: Float = 0
+
+    var body: some View {
+        ZStack {
+            PrismTheme.dominantGradient
+                .ignoresSafeArea()
             backdrop
-                .allowsHitTesting(false)
-            content()
         }
         .onAppear {
             guard !reduceMotion else { return }
@@ -26,12 +36,6 @@ public struct LivingCanvas<Content: View>: View {
                 phase = 1
             }
         }
-    }
-
-    /// Stable dark base so selected photos never paint the whole window red.
-    private var baseWash: some View {
-        PrismTheme.dominantGradient
-            .ignoresSafeArea()
     }
 
     @ViewBuilder

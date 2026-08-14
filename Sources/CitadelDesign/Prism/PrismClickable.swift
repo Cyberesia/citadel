@@ -1,33 +1,42 @@
 import SwiftUI
 
+public enum PrismButtonKind: Sendable {
+    /// Cursor + hover only — for nav pills and custom-chrome labels.
+    case plain
+    /// Outlined chip. Use for secondary actions (Cancel, New Task, Open…).
+    case secondary
+    /// Filled accent chip. Use for the one next action (Generate Plan, Run, Create).
+    case primary
+    /// Smaller outlined chip for dense cards.
+    case compact
+}
+
 #if os(macOS)
 import AppKit
 
 private struct PrismClickableModifier: ViewModifier {
     func body(content: Content) -> some View {
-        Group {
-            if #available(macOS 15.0, *) {
-                content
-                    .onContinuousHover { phase in
-                        switch phase {
-                        case .active:
-                            NSCursor.pointingHand.push()
-                        case .ended:
-                            NSCursor.pop()
-                        }
+        if #available(macOS 15.0, *) {
+            content
+                .contentShape(Rectangle())
+                .pointerStyle(.link)
+                .onHover { inside in
+                    if inside {
+                        NSCursor.pointingHand.set()
+                    } else {
+                        NSCursor.arrow.set()
                     }
-                    .pointerStyle(.link)
-            } else {
-                content
-                    .onContinuousHover { phase in
-                        switch phase {
-                        case .active:
-                            NSCursor.pointingHand.push()
-                        case .ended:
-                            NSCursor.pop()
-                        }
+                }
+        } else {
+            content
+                .contentShape(Rectangle())
+                .onHover { inside in
+                    if inside {
+                        NSCursor.pointingHand.set()
+                    } else {
+                        NSCursor.arrow.set()
                     }
-            }
+                }
         }
     }
 }
@@ -50,14 +59,104 @@ public extension View {
     }
 }
 
-/// Plain button style that always shows the hand cursor.
 public struct PrismHandButtonStyle: ButtonStyle {
-    public init() {}
+    var kind: PrismButtonKind
+
+    public init(kind: PrismButtonKind = .plain) {
+        self.kind = kind
+    }
 
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .prismClickable()
+        PrismHandButtonBody(kind: kind, configuration: configuration)
+    }
+}
+
+private struct PrismHandButtonBody: View {
+    let kind: PrismButtonKind
+    let configuration: ButtonStyleConfiguration
+    @State private var hovering = false
+
+    var body: some View {
+        Group {
+            if kind == .plain {
+                configuration.label
+                    .opacity(configuration.isPressed ? 0.86 : 1)
+                    .brightness(hovering ? 0.08 : 0)
+                    .onHover { hovering = $0 }
+                    .prismClickable()
+            } else {
+                configuration.label
+                    .font(font)
+                    .foregroundStyle(foreground)
+                    .padding(.horizontal, horizontalPadding)
+                    .padding(.vertical, verticalPadding)
+                    .background { chromeFill }
+                    .overlay { chromeStroke }
+                    .clipShape(shape)
+                    .opacity(configuration.isPressed ? 0.86 : 1)
+                    .scaleEffect(configuration.isPressed ? 0.98 : 1)
+                    .onHover { hovering = $0 }
+                    .prismClickable()
+            }
+        }
+    }
+
+    private var font: Font {
+        kind == .compact ? .ps(10, weight: .semibold) : .ps(12, weight: .semibold)
+    }
+
+    private var foreground: Color {
+        kind == .primary ? .white : PrismTheme.textPrimary
+    }
+
+    private var horizontalPadding: CGFloat {
+        switch kind {
+        case .plain: return 0
+        case .compact: return 8
+        case .secondary, .primary: return 12
+        }
+    }
+
+    private var verticalPadding: CGFloat {
+        switch kind {
+        case .plain: return 0
+        case .compact: return 5
+        case .secondary, .primary: return 7
+        }
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: kind == .compact ? 7 : 9, style: .continuous)
+    }
+
+    @ViewBuilder
+    private var chromeFill: some View {
+        switch kind {
+        case .plain:
+            Color.clear
+        case .secondary, .compact:
+            shape.fill(PrismTheme.surfaceMuted.opacity(hovering ? 0.72 : 0.5))
+        case .primary:
+            shape.fill(PrismTheme.accent.opacity(hovering ? 1 : 0.92))
+        }
+    }
+
+    @ViewBuilder
+    private var chromeStroke: some View {
+        switch kind {
+        case .plain:
+            EmptyView()
+        case .secondary, .compact:
+            shape.strokeBorder(PrismTheme.borderSubtle.opacity(hovering ? 0.9 : 0.55), lineWidth: 1)
+        case .primary:
+            shape.strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+        }
+    }
+}
+
+public extension View {
+    func prismButton(_ kind: PrismButtonKind = .secondary) -> some View {
+        buttonStyle(PrismHandButtonStyle(kind: kind))
     }
 }
 
@@ -109,10 +208,14 @@ public extension View {
     func prismClickable() -> some View { self }
     func prismSegmentedControl() -> some View { self }
     func prismGlobalInteraction() -> some View { self }
+    func prismButton(_ kind: PrismButtonKind = .secondary) -> some View {
+        buttonStyle(PrismHandButtonStyle(kind: kind))
+    }
 }
 
 public struct PrismHandButtonStyle: ButtonStyle {
-    public init() {}
+    var kind: PrismButtonKind
+    public init(kind: PrismButtonKind = .plain) { self.kind = kind }
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.88 : 1)
     }

@@ -34,7 +34,15 @@ final class FortressViewModel: ObservableObject {
     private var eventTask: Task<Void, Never>?
     private var geoTask: Task<Void, Never>?
     private var originTask: Task<Void, Never>?
+    private var presentationRebuildTask: Task<Void, Never>?
     private var bridgeCancellable: AnyCancellable?
+    /// When false, telemetry keeps running for menubar/history but skips tree/rollup rebuilds.
+    private(set) var isPresentationActive = false
+    private var lastPresentationRebuild = Date.distantPast
+    private var lastHistoryPersist = Date.distantPast
+    private var pendingPresentationRebuild = false
+    private let minPresentationRebuildInterval: TimeInterval = 1.0
+    private let historyPersistInterval: TimeInterval = 30
 
     var pendingAlerts: [FortressAlert] { bridge.pendingAlerts }
     var mode: AppMode { bridge.mode }
@@ -72,6 +80,10 @@ final class FortressViewModel: ObservableObject {
     /// Mirror Fortress rates + families into AppState for menubar / popover.
     private func publishMenubarTelemetry() {
         guard let sink = menubarSink else { return }
+        guard isPresentationActive else {
+            sink.applyFortressTelemetry(rateIn: currentIn, rateOut: currentOut, processes: [])
+            return
+        }
         var byFamily: [String: (name: String, rateIn: Int64, rateOut: Int64, bytesIn: Int64, bytesOut: Int64, count: Int, path: String, bundle: String?)] = [:]
         for s in streams {
             let key = s.process.familyID
@@ -121,6 +133,19 @@ final class FortressViewModel: ObservableObject {
         }
     }
 
+    /// Gate expensive presentation rebuilds when the Fortress panel is not visible.
+    func setPresentationActive(_ active: Bool) {
+        guard isPresentationActive != active else { return }
+        isPresentationActive = active
+        if active {
+            rebuildPresentation(force: true)
+        } else {
+            presentationRebuildTask?.cancel()
+            presentationRebuildTask = nil
+            pendingPresentationRebuild = false
+        }
+    }
+
     func onDisappear() {
         // Keep telemetry running while the app is alive — Activity may be revisited.
     }
@@ -138,6 +163,10 @@ final class FortressViewModel: ObservableObject {
         }
         geoTask = Task { [weak self] in
             while !Task.isCancelled {
+                guard self?.isPresentationActive == true else {
+                    try? await Task.sleep(nanoseconds: 8_000_000_000)
+                    continue
+                }
                 await self?.enrichGeo()
                 await self?.enrichHosts()
                 try? await Task.sleep(nanoseconds: 4_000_000_000)
@@ -169,7 +198,7 @@ final class FortressViewModel: ObservableObject {
         stopEngine()
         isDemoMode = true
         FortressDemoData.load(into: self)
-        rebuildPresentation()
+        rebuildPresentation(force: true)
     }
 
     /// Leave demo and resume live Fortress telemetry.
@@ -329,19 +358,25 @@ final class FortressViewModel: ObservableObject {
     private func handle(_ event: TelemetryEvent) async {
         switch event {
         case .streamsChanged:
-            rebuildPresentation()
+            guard isPresentationActive else { return }
+            schedulePresentationRebuild()
         case .machineRate(let rate):
-            currentIn = rate.bytesIn
-            currentOut = rate.bytesOut
-            machineSparkline = hub.index.machineSparklineValues()
-            publishMenubarTelemetry()
+            if isPresentationActive {
+                currentIn = rate.bytesIn
+                currentOut = rate.bytesOut
+                machineSparkline = hub.index.machineSparklineValues()
+                publishMenubarTelemetry()
+            } else {
+                menubarSink?.applyFortressTelemetry(rateIn: rate.bytesIn, rateOut: rate.bytesOut, processes: [])
+            }
         case .processRates:
-            rebuildPresentation()
+            guard isPresentationActive else { return }
+            schedulePresentationRebuild()
         }
     }
 
     private func enrichGeo() async {
-        guard !isDemoMode else { return }
+        guard isPresentationActive, !isDemoMode else { return }
         let ips = Array(Set(hub.index.allStreams.map(\.remoteIP).filter { GeoResolver.isPublicIP($0) }))
         let resolved = await GeoResolver.shared.lookupBatch(ips)
         guard !resolved.isEmpty else { return }
@@ -356,11 +391,12 @@ final class FortressViewModel: ObservableObject {
         if !fromReverse.isEmpty {
             hub.applyRemoteHosts(fromReverse)
         }
-        rebuildPresentation()
+        guard isPresentationActive else { return }
+        schedulePresentationRebuild()
     }
 
     private func enrichHosts() async {
-        guard !isDemoMode else { return }
+        guard isPresentationActive, !isDemoMode else { return }
         let publicIPs = Array(Set(hub.index.allStreams.compactMap { stream -> String? in
             let ip = stream.remoteIP
             guard GeoResolver.isPublicIP(ip) else { return nil }
@@ -379,10 +415,32 @@ final class FortressViewModel: ObservableObject {
 
         guard !merged.isEmpty else { return }
         hub.applyRemoteHosts(merged)
-        rebuildPresentation()
+        guard isPresentationActive else { return }
+        schedulePresentationRebuild()
     }
 
-    func rebuildPresentation() {
+    private func schedulePresentationRebuild() {
+        let now = Date()
+        if now.timeIntervalSince(lastPresentationRebuild) >= minPresentationRebuildInterval {
+            rebuildPresentation(force: true)
+            return
+        }
+        guard !pendingPresentationRebuild else { return }
+        pendingPresentationRebuild = true
+        presentationRebuildTask?.cancel()
+        presentationRebuildTask = Task { @MainActor in
+            let delay = minPresentationRebuildInterval - now.timeIntervalSince(lastPresentationRebuild)
+            try? await Task.sleep(nanoseconds: UInt64(max(delay, 0.05) * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            pendingPresentationRebuild = false
+            presentationRebuildTask = nil
+            rebuildPresentation(force: true)
+        }
+    }
+
+    func rebuildPresentation(force: Bool = false) {
+        guard isPresentationActive || force else { return }
+        lastPresentationRebuild = Date()
         if !isDemoMode {
             streams = hub.index.allStreams
         }
@@ -396,6 +454,9 @@ final class FortressViewModel: ObservableObject {
 
     private func persistHistorySnapshot() {
         guard let sink = menubarSink, !isDemoMode else { return }
+        let now = Date()
+        guard now.timeIntervalSince(lastHistoryPersist) >= historyPersistInterval else { return }
+        lastHistoryPersist = now
         for stream in streams.prefix(40) {
             let c = Connection(
                 pid: stream.process.pid,

@@ -58,12 +58,13 @@ enum CoworkOllamaModelsAPI {
                 || lowName.contains("nomic")
                 || entry.details?.family?.lowercased() == "bert"
                 || entry.details?.families?.contains(where: { $0.lowercased() == "bert" }) == true
-            let supportsTools: Bool
-            if let capabilities = entry.capabilities {
-                supportsTools = capabilities.contains(where: { $0.lowercased() == "tools" })
-            } else {
-                supportsTools = CoworkModelToolSupport.heuristicForModelName(entry.name)
+            // `/api/tags` often omits capabilities or returns `[]`. Treat empty as unknown
+            // and OR the name heuristic so Qwen/Llama still count as tool-capable.
+            let advertisedTools = (entry.capabilities ?? []).contains {
+                $0.lowercased() == "tools"
             }
+            let supportsTools = advertisedTools
+                || CoworkModelToolSupport.heuristicForModelName(entry.name)
             return OllamaModel(name: entry.name, isEmbedding: isEmbedding, supportsTools: supportsTools)
         }
         .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }

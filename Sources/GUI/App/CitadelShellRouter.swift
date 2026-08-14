@@ -6,7 +6,7 @@ import Combine
 final class CitadelShellRouter: ObservableObject {
     @Published var section: CitadelNavSection = .fortress
     @Published var fortressMode: FortressShellMode = .activity
-    @Published var coworkMode: CoworkShellMode = .home
+    @Published var coworkMode: CoworkShellMode = .missionControl
 
     func showActivity() {
         section = .fortress

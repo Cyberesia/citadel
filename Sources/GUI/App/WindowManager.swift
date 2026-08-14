@@ -6,15 +6,17 @@ import Combine
 final class WindowManager {
     private let state: AppState
     private let cowork: CoworkState
+    private let keepOS: KeepOSState
     private let fortress: FortressViewModel
     let router: CitadelShellRouter
     private weak var mainWindow: NSWindow?
     private var alertWindow: NSWindow?
     private var alertCancellable: AnyCancellable?
 
-    init(state: AppState, cowork: CoworkState, fortress: FortressViewModel, router: CitadelShellRouter) {
+    init(state: AppState, cowork: CoworkState, keepOS: KeepOSState, fortress: FortressViewModel, router: CitadelShellRouter) {
         self.state = state
         self.cowork = cowork
+        self.keepOS = keepOS
         self.fortress = fortress
         self.router = router
         observeAlerts()
@@ -37,10 +39,10 @@ final class WindowManager {
             defaultSize: NSSize(width: 1180, height: 740),
             minSize: NSSize(width: 1000, height: 640),
             autosaveName: "Citadel.Main",
-            content: CitadelShellView()
+            content: CitadelShellView(fortress: fortress)
                 .environmentObject(state)
                 .environmentObject(cowork)
-                .environmentObject(fortress)
+                .environmentObject(keepOS)
                 .environmentObject(router)
         )
     }

@@ -45,7 +45,7 @@ struct CoworkMcpPicker: View {
         CoworkConfigChipTrigger(
             icon: "wrench.and.screwdriver.fill",
             title: mcpLabel,
-            tint: cowork.activeModelSupportsTools ? PrismTheme.textSecondary : PrismTheme.textTertiary,
+            tint: mcpTint,
             isPresented: $showPopover
         ) {
             popoverContent
@@ -75,6 +75,17 @@ struct CoworkMcpPicker: View {
                     .font(.ps(10))
                     .foregroundStyle(PrismTheme.textSecondary)
             } else {
+                Text(L10n.keepOSToolsGuidanceBody)
+                    .font(.ps(10))
+                    .foregroundStyle(PrismTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if cowork.selectedEnabledMcpCount == 0 {
+                    Button(L10n.turnOnMcpTools) {
+                        Task { await cowork.enableDefaultToolsForTaskAndApply() }
+                    }
+                    .buttonStyle(PrismHandButtonStyle())
+                    .font(.ps(10, weight: .semibold))
+                }
                 Text(L10n.mcpPickerMultiSelectHelp)
                     .font(.ps(10))
                     .foregroundStyle(PrismTheme.textTertiary)
@@ -110,7 +121,16 @@ struct CoworkMcpPicker: View {
         guard cowork.activeModelSupportsTools else {
             return cowork.isActiveModelNativeMLX ? L10n.mcpOffMLX : L10n.mcpOff
         }
+        if cowork.selectedEnabledMcpCount == 0, cowork.pendingTaskRequiresTools || cowork.toolsDisabledNoticeOffersEnableTools {
+            return L10n.mcpNeededChip
+        }
         return L10n.mcpCount(cowork.selectedEnabledMcpCount)
+    }
+
+    private var mcpTint: Color {
+        if !cowork.activeModelSupportsTools { return PrismTheme.textTertiary }
+        if cowork.selectedEnabledMcpCount == 0 { return PrismTheme.accent }
+        return PrismTheme.textSecondary
     }
 
     private var mcpDisabledHelp: String {

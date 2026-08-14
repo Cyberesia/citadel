@@ -76,6 +76,168 @@ enum L10n {
     static var coworkTools: String { t("Tools", "Outils") }
     static var coworkSchedule: String { t("Schedule", "Planification") }
     static var coworkAgents: String { t("Agents", "Agents") }
+
+    // MARK: - KeepOS (Agent Operating Layer)
+
+    static var keepOSMissionControl: String { t("Mission Control", "Mission Control") }
+    static var keepOSProjects: String { t("Projects", "Projets") }
+    static var keepOSGoals: String { t("Goals", "Objectifs") }
+    static var keepOSTasks: String { t("Tasks", "Tâches") }
+    static var keepOSNeedsYou: String { t("Needs You", "À traiter") }
+    static var keepOSActiveWork: String { t("Active Work", "Travail actif") }
+    static var keepOSToday: String { t("Today", "Aujourd'hui") }
+    static var keepOSSystem: String { t("System", "Système") }
+    static var keepOSActivity: String { t("Activity", "Activité") }
+    static var keepOSAgents: String { t("Agents", "Agents") }
+    static var keepOSCommandBar: String { t("Command", "Commande") }
+    static var keepOSCommandPlaceholder: String { t("Search or act across Citadel…", "Rechercher ou agir dans Citadel…") }
+    static var keepOSCommandNavigate: String { t("Go to", "Aller à") }
+    static var keepOSCommandActions: String { t("Actions", "Actions") }
+    static var keepOSCommandGoTo: String { t("Keep", "Keep") }
+    static var keepOSNoProjects: String { t("No projects yet", "Aucun projet") }
+    static var keepOSNoGoals: String { t("No goals yet", "Aucun objectif") }
+    static var keepOSNoTasks: String { t("No tasks yet", "Aucune tâche") }
+    static var keepOSCreateProject: String { t("New Project", "Nouveau projet") }
+    static var keepOSCreateGoal: String { t("New Goal", "Nouvel objectif") }
+    static var keepOSCreateTask: String { t("New Task", "Nouvelle tâche") }
+    static var keepOSTasksEmptyTitle: String { t("No tasks yet", "Aucune tâche") }
+    static var keepOSTasksEmptyBody: String {
+        t(
+            "A goal plan creates these tasks. Open Goals → Generate Plan → Start Goal. Then come back here and press Run on the Ready card.",
+            "Un plan d’objectif crée ces tâches. Objectifs → Générer le plan → Démarrer. Revenez ici et appuyez sur Lancer sur la carte Ready."
+        )
+    }
+    static var keepOSOpenGoals: String { t("Open Goals", "Ouvrir Objectifs") }
+    static var keepOSProject: String { t("Project", "Projet") }
+    static var keepOSNoProject: String { t("No project", "Aucun projet") }
+    static var keepOSAllProjects: String { t("All projects", "Tous les projets") }
+    static var keepOSInbox: String { t("Inbox — not in a project", "Boîte de réception — hors projet") }
+    static var keepOSSwitchProject: String { t("Working in", "Contexte") }
+    static var keepOSPlanGoal: String { t("Generate Plan", "Générer le plan") }
+    static var keepOSLaunchGoal: String { t("Start Goal", "Démarrer") }
+    static var keepOSExecuteTask: String { t("Run", "Lancer") }
+    static var keepOSPickModelTitle: String { t("Choose a model for this task", "Choisir un modèle pour cette tâche") }
+    static var keepOSPickModelBody: String {
+        t(
+            "This task needs files and a shell. Citadel picks a compatible model and turns on MCP tools (the wrench chip). Skills are optional playbooks — you do not need both.",
+            "Cette tâche a besoin de fichiers et d’un shell. Citadel choisit un modèle compatible et active les outils MCP (puce clé). Les compétences sont optionnelles — pas besoin des deux."
+        )
+    }
+    static var keepOSToolsGuidanceTitle: String { t("What Citadel turns on", "Ce que Citadel active") }
+    static var keepOSToolsGuidanceBody: String {
+        t(
+            "MCP tools = files, shell, and the workspace. That is required for this Run.\nSkills = extra playbooks. Leave them off unless you want a specific skill.",
+            "Outils MCP = fichiers, shell et espace de travail. Indispensable pour Lancer.\nCompétences = guides en plus. Laissez-les éteintes sauf besoin précis."
+        )
+    }
+    static func keepOSSwitchedToModel(_ name: String) -> String {
+        t(
+            "Switched to \(name) — it can use tools. Native MLX and other chat-only models cannot complete this job.",
+            "Basculé vers \(name) — il peut utiliser les outils. MLX natif et les modèles chat-seul ne peuvent pas faire ce travail."
+        )
+    }
+    static var keepOSUsingCompatibleModel: String {
+        t(
+            "This model can complete the job (files, shell, tools).",
+            "Ce modèle peut terminer le travail (fichiers, shell, outils)."
+        )
+    }
+    static var keepOSCompatibleModels: String { t("Can run this task", "Peuvent exécuter cette tâche") }
+    static var keepOSIncompatibleModels: String { t("Not compatible", "Incompatibles") }
+    static var keepOSIncompatibleMLX: String {
+        t(
+            "Native MLX is chat-only — no tool calling, files, or shell.",
+            "MLX natif = chat seul — pas d’outils, de fichiers ni de shell."
+        )
+    }
+    static var keepOSIncompatibleNoTools: String {
+        t(
+            "This model does not support tool calling, so it cannot use files or shell.",
+            "Ce modèle ne gère pas les outils, donc pas de fichiers ni de shell."
+        )
+    }
+    static var keepOSRunWithModel: String { t("Run with this model", "Lancer avec ce modèle") }
+    static var keepOSNoCompatibleModels: String {
+        t(
+            "No compatible model is available. To complete this job you need a tool-capable model: install Ollama and pull a Qwen model (for example qwen3), or add a cloud provider (GPT, Claude, or Gemini) with an API key.",
+            "Aucun modèle compatible. Pour terminer ce travail il faut un modèle avec outils : installez Ollama et téléchargez Qwen (par ex. qwen3), ou ajoutez un fournisseur cloud (GPT, Claude ou Gemini) avec une clé API."
+        )
+    }
+    static var keepOSNeededModelsTitle: String { t("What you need", "Ce qu’il faut") }
+    static var keepOSDetectingModels: String {
+        t("Looking for Ollama and cloud models…", "Recherche des modèles Ollama et cloud…")
+    }
+    static var keepOSRouteTask: String { t("Pick agent", "Choisir l’agent") }
+    static var keepOSMarkDone: String { t("Mark Done", "Terminer") }
+    static var keepOSOpenTasks: String { t("Open Tasks", "Ouvrir Tâches") }
+    static var keepOSNextGeneratePlan: String {
+        t("Next: generate a task plan from this goal.", "Ensuite : générer un plan de tâches.")
+    }
+    static var keepOSNextStartGoal: String {
+        t("Plan is ready. Next: Start Goal, then Open Tasks and press Run.", "Plan prêt. Ensuite : Démarrer, puis Ouvrir Tâches et Lancer.")
+    }
+    static var keepOSNextRunTasks: String {
+        t("Goal is active. Open Tasks and press Run on the Ready card.", "Objectif actif. Ouvrez Tâches et appuyez sur Lancer.")
+    }
+    static func keepOSChatOnlyTaskRefusal(model: String) -> String {
+        t(
+            """
+            I can’t run this task with \(model).
+
+            That model is chat-only — no files, shell, or MCP. I can talk, but I cannot create a CLI, open keepos.sqlite, or use tools.
+
+            Switch to Ollama or a cloud model that supports tools, turn on MCP tools (wrench chip), then send this task again. Skills are optional.
+            """,
+            """
+            Je ne peux pas exécuter cette tâche avec \(model).
+
+            Ce modèle est en chat seul — pas de fichiers, shell ni MCP. Je peux discuter, mais je ne peux pas créer un CLI, ouvrir keepos.sqlite ni utiliser d’outils.
+
+            Passez à Ollama ou un modèle cloud compatible outils, activez les outils MCP (puce clé), puis renvoyez cette tâche. Les compétences sont optionnelles.
+            """
+        )
+    }
+    static var keepOSApprovalRequired: String { t("Approval required", "Approbation requise") }
+    static var keepOSApprovalConsequence: String { t("The agent cannot continue until you respond.", "L'agent ne peut pas continuer sans votre réponse.") }
+    static var keepOSReviewAndRespond: String { t("Review and respond", "Examiner et répondre") }
+    static var keepOSHighRiskConsequence: String { t("This task may perform sensitive operations.", "Cette tâche peut effectuer des opérations sensibles.") }
+    static var keepOSMonitorExecution: String { t("Monitor execution closely", "Surveiller l'exécution") }
+    static func keepOSHighRiskTask(_ title: String) -> String {
+        t("High-risk task: \(title)", "Tâche à risque : \(title)")
+    }
+    static var keepOSCompletedToday: String { t("Completed today", "Terminées aujourd'hui") }
+    static var keepOSRunningNow: String { t("Running now", "En cours") }
+    static var keepOSScheduledJobs: String { t("Scheduled jobs", "Tâches planifiées") }
+    static var keepOSCoreStatus: String { t("Keep runtime", "Runtime Keep") }
+    static var keepOSFortressStatus: String { t("Fortress", "Fortress") }
+    static var keepOSMemory: String { t("Memory", "Mémoire") }
+    static var keepOSWorkflows: String { t("Workflows", "Workflows") }
+    static var keepOSAnalytics: String { t("Analytics", "Analytique") }
+    static var keepOSAskCitadel: String { t("Ask Citadel", "Demander à Citadel") }
+    static var keepOSAskCitadelPlaceholder: String {
+        t("Search memory, projects, and work…", "Chercher dans la mémoire, les projets et le travail…")
+    }
+    static var keepOSProvenance: String { t("Provenance", "Provenance") }
+    static var keepOSNoMemories: String { t("No memories yet", "Aucune mémoire") }
+    static var keepOSNoMemoriesBody: String {
+        t("Completed tasks and goals write durable memories here.", "Les tâches et objectifs terminés écrivent ici des mémoires durables.")
+    }
+    static var keepOSPinMemory: String { t("Pin", "Épingler") }
+    static var keepOSForgetMemory: String { t("Forget", "Oublier") }
+    static var keepOSCreateWorkflow: String { t("New Workflow", "Nouveau workflow") }
+    static var keepOSFromGoal: String { t("From current goal", "Depuis l’objectif actuel") }
+    static var keepOSRunWorkflow: String { t("Run workflow", "Lancer le workflow") }
+    static var keepOSNoWorkflows: String { t("No workflows yet", "Aucun workflow") }
+    static var keepOSReplayRun: String { t("Replay", "Rejouer") }
+    static var keepOSForkTask: String { t("Fork", "Dupliquer") }
+    static var keepOSCompareRuns: String { t("Compare", "Comparer") }
+    static var keepOSNoAnalytics: String { t("No agent stats yet", "Pas encore de stats d’agent") }
+    static var keepOSSuccessRate: String { t("Success rate", "Taux de réussite") }
+    static var keepOSPolicyBlocked: String { t("Policy blocked this run", "La politique a bloqué cette exécution") }
+    static var keepOSVerification: String { t("Verification", "Vérification") }
+    static var keepOSRunTimeline: String { t("Run timeline", "Chronologie") }
+    static var keepOSOpenConversation: String { t("Open conversation", "Ouvrir la conversation") }
+
     static var monitor: String { t("Monitor", "Surveillance") }
     static var language: String { t("Language", "Langue") }
 
@@ -916,16 +1078,18 @@ enum L10n {
     }
     static var chatOnlyMLXNotice: String {
         t(
-            "Conversation mode — Native MLX is chat-only (no tools). Switch to Ollama or a cloud model that supports tools, then enable MCP or Skills.",
-            "Mode conversation — MLX natif = chat seul (sans outils). Passez à Ollama ou un modèle cloud compatible outils, puis activez MCP ou Compétences."
+            "Conversation mode — Native MLX is chat-only (no tools). Switch to Ollama or a cloud model, then turn on MCP tools. Skills are optional.",
+            "Mode conversation — MLX natif = chat seul (sans outils). Passez à Ollama ou un modèle cloud, puis activez les outils MCP. Les compétences sont optionnelles."
         )
     }
     static var chatOnlyEnableToolsNotice: String {
         t(
-            "Conversation mode — enable MCP tools or Skills using the chips above to use files, shell, and integrations.",
-            "Mode conversation — activez MCP ou Compétences via les puces ci-dessus pour fichiers, shell et intégrations."
+            "Chat only — MCP tools are off, so this model cannot use files or the shell. Turn on the wrench chip (MCP tools). Skills are optional and not a substitute.",
+            "Chat seul — les outils MCP sont éteints, donc pas de fichiers ni de shell. Activez la puce clé (outils MCP). Les compétences sont optionnelles et ne remplacent pas MCP."
         )
     }
+    static var turnOnMcpTools: String { t("Turn on MCP tools", "Activer les outils MCP") }
+    static var mcpNeededChip: String { t("MCP · needed", "MCP · requis") }
     static var mlxChatOnlyHint: String {
         t(
             "Native MLX is chat-only — no files, shell, or MCP. Switch to Ollama or a cloud model that supports tools.",
@@ -936,8 +1100,8 @@ enum L10n {
     static var switchModelSheetTitle: String { t("Switch model", "Changer de modèle") }
     static var switchModelSheetDetail: String {
         t(
-            "Pick a tool-capable model, then enable MCP or Skills in the session chips.",
-            "Choisissez un modèle compatible outils, puis activez MCP ou Compétences via les puces de session."
+            "Pick a tool-capable model, then turn on MCP tools (wrench chip) for files and shell. Skills are optional.",
+            "Choisissez un modèle compatible outils, puis activez MCP (puce clé) pour fichiers et shell. Les compétences sont optionnelles."
         )
     }
     static var chatOnlyPresetContext: String {
@@ -988,7 +1152,7 @@ enum L10n {
     static var manageMcp: String { t("Manage MCP tools…", "Gérer les outils MCP…") }
     static var mcpToolsLabel: String { t("MCP tools", "Outils MCP") }
     static func mcpCount(_ count: Int) -> String {
-        count == 0 ? mcpToolsLabel : t("MCP · \(count)", "MCP · \(count)")
+        count == 0 ? mcpOff : t("MCP · \(count)", "MCP · \(count)")
     }
 
     // MARK: - Errors (backend + local)

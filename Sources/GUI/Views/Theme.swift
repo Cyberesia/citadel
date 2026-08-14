@@ -40,7 +40,30 @@ extension Font {
 }
 
 enum AppIcon {
+    private static let cacheLock = NSLock()
+    private static var cache: [String: NSImage] = [:]
+
     static func resolve(bundleId: String? = nil, path: String? = nil, name: String? = nil) -> NSImage? {
+        let key = bundleId ?? path ?? name ?? ""
+        guard !key.isEmpty else { return nil }
+        cacheLock.lock()
+        if let cached = cache[key] {
+            cacheLock.unlock()
+            return cached
+        }
+        cacheLock.unlock()
+
+        let image = lookup(bundleId: bundleId, path: path, name: name)
+        cacheLock.lock()
+        if let image {
+            cache[key] = image
+            if cache.count > 256 { cache.removeAll(keepingCapacity: true) }
+        }
+        cacheLock.unlock()
+        return image
+    }
+
+    private static func lookup(bundleId: String?, path: String?, name: String?) -> NSImage? {
         let workspace = NSWorkspace.shared
         if let bundleId, !bundleId.isEmpty,
            let url = workspace.urlForApplication(withBundleIdentifier: bundleId) {

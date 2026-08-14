@@ -135,9 +135,25 @@ struct CoworkToolsDisabledBanner: View {
         if let notice = cowork.toolsDisabledNotice {
             CoworkInfoBanner(
                 message: notice,
-                actionTitle: cowork.toolsDisabledNoticeOffersModelSwitch ? L10n.switchModelForTools : nil,
-                action: cowork.toolsDisabledNoticeOffersModelSwitch ? { cowork.requestModelSwitch() } : nil
+                actionTitle: bannerActionTitle,
+                action: bannerAction
             )
         }
+    }
+
+    private var bannerActionTitle: String? {
+        if cowork.toolsDisabledNoticeOffersModelSwitch { return L10n.switchModelForTools }
+        if cowork.toolsDisabledNoticeOffersEnableTools { return L10n.turnOnMcpTools }
+        return nil
+    }
+
+    private var bannerAction: (() -> Void)? {
+        if cowork.toolsDisabledNoticeOffersModelSwitch {
+            return { cowork.requestModelSwitch() }
+        }
+        if cowork.toolsDisabledNoticeOffersEnableTools {
+            return { Task { await cowork.enableDefaultToolsForTaskAndApply() } }
+        }
+        return nil
     }
 }

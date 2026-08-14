@@ -199,6 +199,8 @@ targets:
         excludes:
           - "*.md"
       - path: Sources/Shared
+        excludes:
+          - KeepOS/**
     info:
       path: Sources/NetExt/Info.plist
       properties:
@@ -237,6 +239,8 @@ targets:
           - "*.plist"
           - "*.entitlements"
       - path: Sources/Shared
+        excludes:
+          - KeepOS/**
     settings:
       base:
         PRODUCT_NAME: CitadelHelper

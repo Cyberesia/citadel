@@ -67,6 +67,8 @@ final class AppState: ObservableObject {
 
     /// When true, GUI rates/process list come from Fortress (not helper NetMonitor / local lsof).
     private(set) var fortressOwnsTelemetry = false
+    private var lastTelemetryPublish = Date.distantPast
+    private let telemetryPublishInterval: TimeInterval = 1.5
 
     struct PendingAlert: Identifiable {
         let id = UUID()
@@ -245,21 +247,29 @@ final class AppState: ObservableObject {
     }
 
     /// Push live Fortress rates + process rollup into AppState for menubar / popover.
+    /// Throttled: these `@Published` fields are observed by the main shell, so publishing
+    /// every nettop sample freezes the window (spinning beachball).
     func applyFortressTelemetry(
         rateIn: Int64,
         rateOut: Int64,
         processes: [ProcessStats]
     ) {
         fortressOwnsTelemetry = true
+        let now = Date()
+        guard now.timeIntervalSince(lastTelemetryPublish) >= telemetryPublishInterval else { return }
+        lastTelemetryPublish = now
         currentIn = rateIn
         currentOut = rateOut
         totalIn &+= rateIn
         totalOut &+= rateOut
-        trafficHistory.append(TrafficSample(timestamp: Date(), bytesIn: rateIn, bytesOut: rateOut))
+        trafficHistory.append(TrafficSample(timestamp: now, bytesIn: rateIn, bytesOut: rateOut))
         if trafficHistory.count > 600 {
             trafficHistory.removeFirst(trafficHistory.count - 600)
         }
-        topProcesses = processes
+        if topProcesses.map(\.id) != processes.map(\.id)
+            || topProcesses.map(\.rateTotal) != processes.map(\.rateTotal) {
+            topProcesses = processes
+        }
     }
 
     func refreshRules() {

@@ -40,6 +40,8 @@ final class CoworkState: ObservableObject {
     @Published var fileChanges: [CoworkFileChange] = []
     @Published var pendingCommands: [String] = []
     @Published var promptText: String = ""
+    /// Set when KeepOS Run starts a task that needs files/shell — Keep must refuse chat-only models in-thread.
+    var pendingTaskRequiresTools = false
     @Published var workspacePath: String = ""
 
     @Published var activeConversationID: String?
@@ -430,25 +432,40 @@ final class CoworkState: ObservableObject {
             }
         }
         webSocket.on(event: "confirmation.add") { [weak self] data in
-            Task { @MainActor in self?.handleConfirmationEvent(data) }
+            Task { @MainActor in
+                self?.forwardKeepOSEvent("confirmation.add", data: data)
+                self?.handleConfirmationEvent(data)
+            }
         }
         webSocket.on(event: "confirmation.update") { [weak self] data in
-            Task { @MainActor in self?.handleConfirmationEvent(data) }
+            Task { @MainActor in
+                self?.forwardKeepOSEvent("confirmation.update", data: data)
+                self?.handleConfirmationEvent(data)
+            }
         }
         webSocket.on(event: "confirmation.remove") { [weak self] data in
-            Task { @MainActor in self?.handleConfirmationRemoved(data) }
+            Task { @MainActor in
+                self?.forwardKeepOSEvent("confirmation.remove", data: data)
+                self?.handleConfirmationRemoved(data)
+            }
         }
         webSocket.on(event: "preview.open") { [weak self] data in
             Task { @MainActor in self?.handlePreviewOpen(data) }
         }
-        webSocket.on(event: "turn.completed") { [weak self] _ in
-            Task { @MainActor in await self?.onTurnCompleted() }
+        webSocket.on(event: "turn.completed") { [weak self] data in
+            Task { @MainActor in
+                self?.forwardKeepOSEvent("turn.completed", data: data)
+                await self?.onTurnCompleted()
+            }
         }
         webSocket.on(event: "conversation.artifact") { [weak self] _ in
             Task { @MainActor in await self?.refreshWorkspace() }
         }
-        webSocket.on(event: "conversation.listChanged") { [weak self] _ in
-            Task { @MainActor in await self?.refreshConversations() }
+        webSocket.on(event: "conversation.listChanged") { [weak self] data in
+            Task { @MainActor in
+                self?.forwardKeepOSEvent("conversation.listChanged", data: data)
+                await self?.refreshConversations()
+            }
         }
         webSocket.on(event: "fileStream.contentUpdate") { [weak self] _ in
             Task { @MainActor in
@@ -471,8 +488,11 @@ final class CoworkState: ObservableObject {
         webSocket.on(event: "cron.job-deleted") { [weak self] _ in
             Task { @MainActor in await self?.refreshCronJobs() }
         }
-        webSocket.on(event: "cron.job-run") { [weak self] _ in
-            Task { @MainActor in await self?.refreshCronJobs() }
+        webSocket.on(event: "cron.job-run") { [weak self] data in
+            Task { @MainActor in
+                self?.forwardKeepOSEvent("cron.job-run", data: data)
+                await self?.refreshCronJobs()
+            }
         }
 
         let teamEvents = [
@@ -481,8 +501,11 @@ final class CoworkState: ObservableObject {
             "team.teammateMessage"
         ]
         for event in teamEvents {
-            webSocket.on(event: event) { [weak self] _ in
-                Task { @MainActor in await self?.onTeamEvent() }
+            webSocket.on(event: event) { [weak self] data in
+                Task { @MainActor in
+                    self?.forwardKeepOSEvent(event, data: data)
+                    await self?.onTeamEvent()
+                }
             }
         }
 
@@ -491,6 +514,11 @@ final class CoworkState: ObservableObject {
                 Task { @MainActor in await self?.refreshChannels() }
             }
         }
+    }
+
+    private func forwardKeepOSEvent(_ name: String, data: Data) {
+        let body = try? JSONDecoder.cowork.decode(CoworkWSResponseMessage.self, from: data)
+        KeepOSEventBus.shared.fromCoworkWSEventName(name, body: body)
     }
 
     func bootstrap() async {
@@ -740,6 +768,11 @@ final class CoworkState: ObservableObject {
     var toolsDisabledNoticeOffersModelSwitch: Bool {
         guard resolvedModelID != nil else { return false }
         return !activeModelSupportsTools
+    }
+
+    var toolsDisabledNoticeOffersEnableTools: Bool {
+        guard resolvedModelID != nil else { return false }
+        return activeModelSupportsTools && !shouldUseAgentToolPipeline()
     }
 
     /// Applies tool-capable or chat-only assistant snapshot so CoworkCore stops wiring tools for plain LLMs.
@@ -1496,6 +1529,56 @@ final class CoworkState: ObservableObject {
         }
     }
 
+    /// Turns MCP on so KeepOS Run can use files/shell. Skills stay optional.
+    func enableDefaultToolsForTask() {
+        guard activeModelSupportsTools else { return }
+        applyMcpDefaultsForSelectedProvider()
+        if selectedMcpIDs.isEmpty {
+            selectedMcpIDs = Set(mcpServers.filter { $0.enabled != false }.map(\.id))
+        }
+        if selectedMcpIDs.isEmpty {
+            selectedMcpIDs = Set(mcpServers.map(\.id))
+        }
+        if !selectedMcpIDs.isEmpty {
+            markMcpUserConfigured()
+        }
+    }
+
+    func enableDefaultToolsForTaskAndApply() async {
+        if mcpServers.isEmpty {
+            await refreshMcpServers()
+        }
+        enableDefaultToolsForTask()
+        if activeConversationID != nil {
+            await applyMcpSelectionToActiveConversation()
+        }
+    }
+
+    /// KeepOS task prompts (and flagged Run actions) need files/shell — chat-only models must not silently stall.
+    func shouldKeepRefuseChatOnlyAgentWork(_ text: String) -> Bool {
+        guard !activeModelSupportsTools else {
+            pendingTaskRequiresTools = false
+            return false
+        }
+        if pendingTaskRequiresTools { return true }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.hasPrefix("# Task:")
+            || trimmed.contains("## Requirements")
+            || trimmed.contains("## Expected output")
+    }
+
+    func appendKeepChatOnlyRefusal(conversationID: String) {
+        pendingTaskRequiresTools = false
+        let model = activeModelLabel
+        messages.append(CoworkMessage(
+            localID: UUID().uuidString,
+            conversationID: conversationID,
+            position: "left",
+            text: L10n.keepOSChatOnlyTaskRefusal(model: model)
+        ))
+        persistDirectChatTranscript(conversationID: conversationID)
+    }
+
     func sendFromHome(retryWithoutMcp: Bool = false) async {
         let text = promptText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
@@ -1612,9 +1695,17 @@ final class CoworkState: ObservableObject {
             activeConversation = conversation
             persistDirectChatTranscript(conversationID: conversation.id)
             persistModelSelection()
+            isSending = false
+
+            if shouldKeepRefuseChatOnlyAgentWork(text) {
+                appendKeepChatOnlyRefusal(conversationID: conversation.id)
+                requestModelSwitch()
+                await refreshConversations()
+                return
+            }
+
             await refreshConversations()
             await loadConversationDetail(conversation.id)
-            isSending = false
 
             let enriched = await enrichMessageWithDocuments(text, attachmentPaths: attachmentPathsToSend)
             if !attachmentPathsToSend.isEmpty {
@@ -1719,6 +1810,20 @@ final class CoworkState: ObservableObject {
 
         isSending = true
         do {
+            if shouldKeepRefuseChatOnlyAgentWork(trimmed) {
+                if stampedUserID == nil {
+                    messages.append(CoworkMessage(
+                        localID: UUID().uuidString,
+                        conversationID: conversationID,
+                        position: "right",
+                        text: trimmed
+                    ))
+                }
+                isSending = false
+                appendKeepChatOnlyRefusal(conversationID: conversationID)
+                requestModelSwitch()
+                return
+            }
             await ensureConversationProvider()
             if conversationUsesMLX(activeConversation),
                let mlxModel = activeConversation?.model?.model {

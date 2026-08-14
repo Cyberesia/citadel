@@ -23,7 +23,7 @@ public struct PrismGlass: ViewModifier {
                 )
         } else if #available(macOS 26.0, iOS 26.0, *) {
             padded
-                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: cornerRadius))
+                .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
                 .overlay {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .strokeBorder(PrismTheme.glassStrokeGradient, lineWidth: 1)

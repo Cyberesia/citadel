@@ -17,6 +17,7 @@ struct CitadelApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let state = AppState()
     let cowork = CoworkState()
+    let keepOS = KeepOSState()
     let fortress = FortressViewModel()
     let shellRouter = CitadelShellRouter()
     var menubar: MenubarController!
@@ -28,9 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         fortress.bind(appState: state)
-        windowManager = WindowManager(state: state, cowork: cowork, fortress: fortress, router: shellRouter)
+        windowManager = WindowManager(state: state, cowork: cowork, keepOS: keepOS, fortress: fortress, router: shellRouter)
         menubar = MenubarController(state: state, windows: windowManager, cowork: cowork)
         menubar.install()
+        keepOS.bind(cowork: cowork, appState: state)
         state.helper.registerDaemon()
         state.helper.connect()
         state.syncSharedRules()
