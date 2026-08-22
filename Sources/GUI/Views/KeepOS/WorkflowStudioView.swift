@@ -3,6 +3,9 @@ import SwiftUI
 struct WorkflowStudioView: View {
     @EnvironmentObject var keepOS: KeepOSState
     @EnvironmentObject var router: CitadelShellRouter
+    @State private var describe = ""
+    @State private var editPrompt = ""
+    @State private var exportText = ""
 
     var body: some View {
         HStack(spacing: 0) {
@@ -25,6 +28,14 @@ struct WorkflowStudioView: View {
                 Text(L10n.keepOSWorkflows)
                     .font(.ps(16, weight: .bold))
                 Spacer()
+                Button(L10n.keepOSDescribeWorkflow) {
+                    let text = describe.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !text.isEmpty {
+                        _ = try? keepOS.generateWorkflow(from: text)
+                        describe = ""
+                    }
+                }
+                .prismButton(.secondary)
                 Button(L10n.keepOSFromGoal) {
                     if let goalID = keepOS.selectedGoalID ?? keepOS.scopedGoals.first?.id {
                         try? keepOS.createWorkflowFromGoal(id: goalID)
@@ -36,6 +47,10 @@ struct WorkflowStudioView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
+
+            TextField(L10n.keepOSDescribeWorkflow, text: $describe, axis: .vertical)
+                .lineLimit(2...4)
+                .padding(.horizontal, 16)
 
             if keepOS.workflows.isEmpty {
                 Text(L10n.keepOSNoWorkflows)
@@ -75,11 +90,43 @@ struct WorkflowStudioView: View {
                     Text(workflow.name)
                         .font(.ps(18, weight: .bold))
                     Spacer()
-                    Button(L10n.keepOSRunWorkflow) {
+                    Button(L10n.keepOSExportWorkflow) {
+                        exportText = keepOS.exportSelectedWorkflow(yaml: true) ?? ""
+                    }
+                    .prismButton(.secondary)
+                    Button(L10n.keepOSActivateWorkflow) {
                         try? keepOS.runWorkflow(id: id)
                         router.coworkMode = .tasks
                     }
                     .prismButton(.primary)
+                }
+                if let review = keepOS.pendingWorkflowReview {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Trigger: \(review.trigger)").font(.ps(11))
+                        Text("Output: \(review.output)").font(.ps(11))
+                        Text("Permissions: \(review.permissions.joined(separator: ", "))").font(.ps(11))
+                        Text(review.dataLeavingDevice ? "Data leaving device" : "Stays on device")
+                            .font(.ps(11, weight: .medium))
+                    }
+                    .padding(10)
+                    .background {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(PrismTheme.surfaceMuted.opacity(0.35))
+                    }
+                }
+                HStack {
+                    TextField(L10n.t("Edit in natural language…", "Modifier en langage naturel…"), text: $editPrompt)
+                    Button(L10n.t("Apply", "Appliquer")) {
+                        try? keepOS.applyWorkflowEdit(editPrompt)
+                        editPrompt = ""
+                    }
+                    .prismButton(.secondary)
+                    .disabled(editPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                if !exportText.isEmpty {
+                    Text(exportText)
+                        .font(.ps(10, design: .monospaced))
+                        .textSelection(.enabled)
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {

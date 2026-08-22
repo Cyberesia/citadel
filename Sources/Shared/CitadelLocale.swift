@@ -79,7 +79,7 @@ enum L10n {
 
     // MARK: - KeepOS (Agent Operating Layer)
 
-    static var keepOSMissionControl: String { t("Mission Control", "Mission Control") }
+    static var keepOSMissionControl: String { t("Operations", "Opérations") }
     static var keepOSProjects: String { t("Projects", "Projets") }
     static var keepOSGoals: String { t("Goals", "Objectifs") }
     static var keepOSTasks: String { t("Tasks", "Tâches") }
@@ -237,6 +237,37 @@ enum L10n {
     static var keepOSVerification: String { t("Verification", "Vérification") }
     static var keepOSRunTimeline: String { t("Run timeline", "Chronologie") }
     static var keepOSOpenConversation: String { t("Open conversation", "Ouvrir la conversation") }
+    static var keepOSActiveRuns: String { t("Active runs", "Exécutions actives") }
+    static var keepOSQualityGates: String { t("Quality gates", "Contrôles qualité") }
+    static var keepOSDoneWhen: String { t("Done when", "Terminé quand") }
+    static var keepOSDetach: String { t("Detach", "Détacher") }
+    static var keepOSAttach: String { t("Attach", "Reprendre") }
+    static var keepOSPause: String { t("Pause", "Pause") }
+    static var keepOSResume: String { t("Resume", "Reprendre") }
+    static var keepOSStop: String { t("Stop", "Arrêter") }
+    static var keepOSSteer: String { t("Steer", "Orienter") }
+    static var keepOSOpenWorkspace: String { t("Open workspace", "Ouvrir l’espace") }
+    static var keepOSGateFailed: String { t("Gate failed", "Contrôle échoué") }
+    static var keepOSNotReported: String { t("Not reported", "Non signalé") }
+    static var keepOSNotConfigured: String { t("Not configured", "Non configuré") }
+    static var keepOSWhyThisModel: String { t("Why this model?", "Pourquoi ce modèle ?") }
+    static var keepOSDescribeWorkflow: String { t("Describe workflow", "Décrire le workflow") }
+    static var keepOSActivateWorkflow: String { t("Activate", "Activer") }
+    static var keepOSExportWorkflow: String { t("Export", "Exporter") }
+    static var keepOSProfiles: String { t("Profiles", "Profils") }
+    static var keepOSNewProfile: String { t("New profile", "Nouveau profil") }
+    static var keepOSDuplicateProfile: String { t("Duplicate profile", "Dupliquer le profil") }
+    static var keepOSDeleteProfile: String { t("Delete profile", "Supprimer le profil") }
+    static var keepOSControlRoom: String { t("Control Room", "Salle de contrôle") }
+    static var keepOSDoctor: String { t("Diagnose & Fix", "Diagnostiquer") }
+    static var keepOSResearch: String { t("Research", "Recherche") }
+    static var keepOSDirector: String { t("Director", "Réalisation") }
+    static var keepOSFactory: String { t("Factory", "Atelier") }
+    static var keepOSUsage: String { t("What each agent is burning", "Ce que chaque agent consomme") }
+    static var keepOSAutonomous: String { t("Autonomous", "Autonome") }
+    static var keepOSDetached: String { t("Detached", "Détaché") }
+    static var keepOSVerifying: String { t("Verifying", "Vérification") }
+    static var keepOSContinuing: String { t("Continuing autonomously", "Poursuite autonome") }
 
     static var monitor: String { t("Monitor", "Surveillance") }
     static var language: String { t("Language", "Langue") }
@@ -903,6 +934,65 @@ enum L10n {
             "The on-disk weights look incomplete. Open Models, delete the partial download, then download again.",
             "Les poids sur disque semblent incomplets. Ouvrez Modèles, supprimez le téléchargement partiel, puis retéléchargez."
         )
+    }
+    static var huggingFace: String { t("Hugging Face", "Hugging Face") }
+    static var huggingFaceTokenSettingsURL: String { "https://huggingface.co/settings/tokens/new" }
+
+    static func huggingFaceAuthInstallHelp(_ model: String, hasToken: Bool = false) -> String {
+        if hasToken {
+            return t(
+                """
+                Hugging Face still refused \(model), even with a token.
+
+                1. Review model license on the \(model) page (not “Use this model”). Accept if asked, on the same account as the token.
+                2. Confirm the token has Read access under Settings → Access Tokens.
+                3. Retry Install.
+                """,
+                """
+                Hugging Face a encore refusé \(model), même avec un jeton.
+
+                1. Consultez la licence sur la page \(model) (pas « Use this model »). Acceptez si demandé, avec le même compte que le jeton.
+                2. Vérifiez que le jeton a le droit de lecture dans Settings → Access Tokens.
+                3. Réessayez d’installer.
+                """
+            )
+        }
+        return t(
+            """
+            Hugging Face blocked this download. Agreeing to the license in your browser is not enough — Citadel must send a token.
+
+            The token is created on Hugging Face, not in Citadel, and not via “Use this model”.
+
+            1. You already have access to \(model). That is the license, not the token.
+            2. Click Open Access Tokens (or: avatar top-right → Settings → Access Tokens → Create new token). Choose Read, create, copy hf_…
+            3. Paste it below, then Save token and retry.
+            """,
+            """
+            Hugging Face a bloqué ce téléchargement. Accepter la licence dans le navigateur ne suffit pas — Citadel doit envoyer un jeton.
+
+            Le jeton se crée sur Hugging Face, pas dans Citadel, et pas via « Use this model ».
+
+            1. Vous avez déjà accès à \(model). C’est la licence, pas le jeton.
+            2. Cliquez sur Ouvrir Access Tokens (ou : avatar en haut à droite → Settings → Access Tokens → Create new token). Choisissez Read, créez, copiez hf_…
+            3. Collez-le ci-dessous, puis Enregistrer le jeton et réessayer.
+            """
+        )
+    }
+    static var huggingFaceTokenLabel: String { t("Hugging Face token", "Jeton Hugging Face") }
+    static var huggingFaceTokenPlaceholder: String { t("Paste hf_… token", "Collez le jeton hf_…") }
+    static var huggingFaceCreateToken: String { t("Open Access Tokens", "Ouvrir Access Tokens") }
+    static var huggingFaceSaveAndRetry: String { t("Save token and retry", "Enregistrer le jeton et réessayer") }
+    static var huggingFaceTokenOnFile: String {
+        t("A Hugging Face token is already saved. Retry will use it.",
+          "Un jeton Hugging Face est déjà enregistré. Réessayer l’utilisera.")
+    }
+    static var huggingFaceTokenInvalid: String {
+        t("That does not look like a Hugging Face token.",
+          "Cela ne ressemble pas à un jeton Hugging Face.")
+    }
+    static var huggingFaceTokenSaveFailed: String {
+        t("Could not save the Hugging Face token in the Keychain.",
+          "Impossible d’enregistrer le jeton Hugging Face dans le trousseau.")
     }
     static var mlxModelNotInstalled: String {
         t(

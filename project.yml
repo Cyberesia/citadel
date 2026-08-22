@@ -61,10 +61,13 @@ fileGroups:
 packages:
   mlx-swift:
     url: https://github.com/ml-explore/mlx-swift
-    from: 0.31.3
+    from: 0.31.4
   mlx-swift-lm:
     url: https://github.com/ml-explore/mlx-swift-lm
     from: 3.31.3
+  mlx-swift-examples:
+    url: https://github.com/ml-explore/mlx-swift-examples
+    revision: 378f2449c257788c5067b9f8b086731d76b39b33
   swift-huggingface:
     url: https://github.com/huggingface/swift-huggingface
     from: 0.9.0
@@ -82,6 +85,7 @@ targets:
       - path: Sources/Shared
       - path: Sources/Fortress
       - path: Sources/CoworkMLX
+      - path: Sources/Forge
       - path: Resources/Assets.xcassets
       - path: Resources/Textures
         buildPhase: resources
@@ -90,8 +94,8 @@ targets:
       properties:
         CFBundleName: Citadel
         CFBundleDisplayName: Citadel
-        CFBundleShortVersionString: "0.1.3"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "0.1.4"
+        CFBundleVersion: "5"
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true
         NSHumanReadableCopyright: "© 2026 Citadel contributors."
@@ -186,10 +190,14 @@ targets:
         product: MLXLMCommon
       - package: mlx-swift-lm
         product: MLXHuggingFace
+      - package: mlx-swift-examples
+        product: StableDiffusion
       - package: swift-huggingface
         product: HuggingFace
       - package: swift-transformers
         product: Tokenizers
+      - package: swift-transformers
+        product: Hub
 
   CitadelNetExt:
     type: system-extension
@@ -206,8 +214,8 @@ targets:
       properties:
         CFBundleName: CitadelNetExt
         CFBundleDisplayName: Citadel Network Extension
-        CFBundleShortVersionString: "0.1.3"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "0.1.4"
+        CFBundleVersion: "5"
         CFBundlePackageType: SYSX
         LSMinimumSystemVersion: "13.0"
         NSSystemExtensionUsageDescription: "Citadel filters per-app network connections."

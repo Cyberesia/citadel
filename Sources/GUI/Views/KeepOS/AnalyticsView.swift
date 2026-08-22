@@ -93,6 +93,13 @@ struct AnalyticsView: View {
                 }
             }
             HStack(spacing: 8) {
+                Button(run.status.isActive ? L10n.keepOSAttach : L10n.t("Open", "Ouvrir")) {
+                    keepOS.inspectingRunID = run.id
+                    if run.status.isActive {
+                        Task { await keepOS.attachRun(id: run.id) }
+                    }
+                }
+                .prismButton(.secondary)
                 if run.conversationID != nil {
                     Button(L10n.keepOSReplayRun) {
                         Task {

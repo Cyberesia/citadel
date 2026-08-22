@@ -32,12 +32,121 @@ public enum KeepOSGoalStatus: String, Codable, CaseIterable, Sendable {
 
 public enum KeepOSRunStatus: String, Codable, CaseIterable, Sendable {
     case pending
+    case preparing
+    case autonomous
+    case working
     case running
+    case waiting
+    case verifying
+    case gateFailed
+    case needsUser
+    case paused
     case interrupted
     case recoverable
     case completed
     case failed
     case cancelled
+
+    public var isActive: Bool {
+        switch self {
+        case .pending, .preparing, .autonomous, .working, .running, .waiting, .verifying, .gateFailed, .paused, .interrupted, .recoverable:
+            return true
+        case .needsUser, .completed, .failed, .cancelled:
+            return false
+        }
+    }
+
+    public var isTerminal: Bool {
+        switch self {
+        case .completed, .failed, .cancelled:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+public enum KeepOSExecutionMode: String, Codable, CaseIterable, Sendable {
+    case interactive
+    case autonomous
+    case workflow
+    case team
+    case ensemble
+}
+
+public enum KeepOSMemoryScope: String, Codable, CaseIterable, Sendable {
+    case shared
+    case profile
+    case project
+    case none
+}
+
+public enum KeepOSRoutingProfile: String, Codable, CaseIterable, Sendable {
+    case bestQuality
+    case balanced
+    case localFirst
+    case fast
+    case cheapest
+}
+
+public enum KeepOSAutonomyPreset: String, Codable, CaseIterable, Sendable {
+    case supervised
+    case trustedWorkspace
+    case localOnly
+    case researchOnly
+    case fullProject
+
+    public var autonomyLevel: KeepOSAutonomyLevel {
+        switch self {
+        case .supervised: return .supervised
+        case .trustedWorkspace, .localOnly, .researchOnly, .fullProject: return .autonomous
+        }
+    }
+
+    public var policyNotes: String {
+        switch self {
+        case .supervised: return ""
+        case .trustedWorkspace: return "trusted-workspace"
+        case .localOnly: return "local-only"
+        case .researchOnly: return "research-only local-first"
+        case .fullProject: return "full-project"
+        }
+    }
+}
+
+public enum KeepOSHarnessCapability: String, Codable, CaseIterable, Sendable {
+    case shell
+    case filesystem
+    case git
+    case patch
+    case toolCalls
+    case mcp
+    case sessionResume
+    case backgroundExecution
+    case streaming
+    case subagents
+    case browser
+}
+
+public enum KeepOSModelCapability: String, Codable, CaseIterable, Sendable {
+    case text
+    case vision
+    case reasoning
+    case toolCalling
+    case context
+    case code
+    case structuredOutput
+    case audio
+}
+
+public enum KeepOSModelPurpose: String, Codable, CaseIterable, Sendable {
+    case mainReasoning
+    case auxiliary
+    case summarization
+    case embeddings
+    case vision
+    case verification
+    case ensemble
 }
 
 public enum KeepOSPriority: String, Codable, CaseIterable, Sendable {
@@ -285,6 +394,8 @@ public struct KeepOSTask: Identifiable, Codable, Equatable, Sendable {
     public var updatedAt: Date
     public var startedAt: Date?
     public var completedAt: Date?
+    public var executionMode: KeepOSExecutionMode
+    public var completionContract: [KeepOSContractItem]
 
     public init(
         id: UUID = UUID(),
@@ -312,7 +423,9 @@ public struct KeepOSTask: Identifiable, Codable, Equatable, Sendable {
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
         startedAt: Date? = nil,
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        executionMode: KeepOSExecutionMode = .interactive,
+        completionContract: [KeepOSContractItem] = []
     ) {
         self.id = id
         self.goalID = goalID
@@ -340,6 +453,8 @@ public struct KeepOSTask: Identifiable, Codable, Equatable, Sendable {
         self.updatedAt = updatedAt
         self.startedAt = startedAt
         self.completedAt = completedAt
+        self.executionMode = executionMode
+        self.completionContract = completionContract
     }
 }
 
@@ -380,6 +495,7 @@ public struct KeepOSRun: Identifiable, Codable, Equatable, Sendable {
     public var fortressSnapshotJSON: String
     public var privacyRoute: KeepOSPrivacyRoute?
     public var parentRunID: UUID?
+    public var autonomous: KeepOSAutonomousPayload
 
     public init(
         id: UUID = UUID(),
@@ -397,7 +513,8 @@ public struct KeepOSRun: Identifiable, Codable, Equatable, Sendable {
         timeline: [KeepOSRunStep] = [],
         fortressSnapshotJSON: String = "{}",
         privacyRoute: KeepOSPrivacyRoute? = nil,
-        parentRunID: UUID? = nil
+        parentRunID: UUID? = nil,
+        autonomous: KeepOSAutonomousPayload = KeepOSAutonomousPayload()
     ) {
         self.id = id
         self.taskID = taskID
@@ -415,10 +532,13 @@ public struct KeepOSRun: Identifiable, Codable, Equatable, Sendable {
         self.fortressSnapshotJSON = fortressSnapshotJSON
         self.privacyRoute = privacyRoute
         self.parentRunID = parentRunID
+        self.autonomous = autonomous
     }
 
     public mutating func appendStep(_ name: String, detail: String = "") {
         timeline.append(KeepOSRunStep(name: name, detail: detail))
+        autonomous.lastActivity = Date()
+        autonomous.currentStep = name
     }
 }
 
@@ -429,6 +549,9 @@ public struct KeepOSWorkflow: Identifiable, Codable, Equatable, Sendable {
     public var goalID: UUID?
     public var createdAt: Date
     public var updatedAt: Date
+    public var definitionJSON: String
+    public var version: Int
+    public var sourcePrompt: String
 
     public init(
         id: UUID = UUID(),
@@ -436,7 +559,10 @@ public struct KeepOSWorkflow: Identifiable, Codable, Equatable, Sendable {
         projectID: UUID? = nil,
         goalID: UUID? = nil,
         createdAt: Date = Date(),
-        updatedAt: Date = Date()
+        updatedAt: Date = Date(),
+        definitionJSON: String = "{}",
+        version: Int = 1,
+        sourcePrompt: String = ""
     ) {
         self.id = id
         self.name = name
@@ -444,6 +570,9 @@ public struct KeepOSWorkflow: Identifiable, Codable, Equatable, Sendable {
         self.goalID = goalID
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.definitionJSON = definitionJSON
+        self.version = version
+        self.sourcePrompt = sourcePrompt
     }
 }
 

@@ -4,6 +4,12 @@ struct CoworkMLXKleeHFFileEntry: Decodable, Sendable {
     let type: String
     let path: String
     let size: Int64?
+
+    init(type: String, path: String, size: Int64?) {
+        self.type = type
+        self.path = path
+        self.size = size
+    }
 }
 
 enum CoworkMLXKleeDownloadError: LocalizedError {

@@ -57,7 +57,8 @@ final class CoworkMLXKleeFileDownloader: NSObject, URLSessionDownloadDelegate, @
         let encodedPath = remotePath.split(separator: "/").map {
             $0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0)
         }.joined(separator: "/")
-        let urlString = "\(CoworkMLXKleeHuggingFaceAPI.resolvedEndpoint())/\(modelID)/resolve/main/\(encodedPath)?download=true"
+        let encodedRepo = CoworkMLXKleeHuggingFaceAPI.encodedRepoPath(modelID)
+        let urlString = "\(CoworkMLXKleeHuggingFaceAPI.resolvedEndpoint())/\(encodedRepo)/resolve/main/\(encodedPath)?download=true"
         guard let url = URL(string: urlString) else {
             throw CoworkMLXKleeDownloadError.failed("Invalid download URL for \(remotePath)")
         }
@@ -84,6 +85,7 @@ final class CoworkMLXKleeFileDownloader: NSObject, URLSessionDownloadDelegate, @
 
         var request = URLRequest(url: url)
         request.timeoutInterval = 600
+        CoworkHuggingFaceTokenStore.applyAuthorization(to: &request)
         if resumeOffset > 0 {
             request.setValue("bytes=\(resumeOffset)-", forHTTPHeaderField: "Range")
         }

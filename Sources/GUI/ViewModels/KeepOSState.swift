@@ -16,9 +16,17 @@ final class KeepOSState: ObservableObject {
     @Published var workflows: [KeepOSWorkflow] = []
     @Published var workflowSteps: [UUID: [KeepOSWorkflowStep]] = [:]
     @Published var threads: [KeepOSThread] = []
+    @Published var profiles: [KeepOSAgentProfile] = []
+    @Published var ensembles: [KeepOSEnsemble] = []
+    @Published var pipelines: [KeepOSPipelineRun] = []
     @Published var memoryQuery = ""
     @Published var selectedWorkflowID: UUID?
     @Published var selectedRunID: UUID?
+    @Published var inspectingRunID: UUID?
+    @Published var selectedProfileID: UUID?
+    @Published var routingProfile: KeepOSRoutingProfile = .balanced
+    @Published var pendingWorkflowReview: KeepOSWorkflowDefinition?
+    @Published var doctorReport: KeepOSDoctorReport?
     @Published var selectedProjectID: UUID? {
         didSet { persistSelectedProject() }
     }
@@ -31,10 +39,15 @@ final class KeepOSState: ObservableObject {
     private static let selectedProjectKey = "citadel.keepos.selectedProjectID"
     private let planner = KeepOSPlanner()
     private let router = KeepOSRouter()
+    private let modelRouter = KeepOSModelRouter()
     private let contextEngine = KeepOSContextEngine()
     private let verifier = KeepOSVerifier()
     private let policy = KeepOSPolicy()
     private let workflowEngine = KeepOSWorkflowEngine()
+    private let gateEngine = KeepOSQualityGateEngine()
+    private let contractCompiler = KeepOSContractCompiler()
+    private let autonomousLoop = KeepOSAutonomousLoop()
+    private let doctor = KeepOSDoctor()
     private let eventBus = KeepOSEventBus.shared
     private var cancellables = Set<AnyCancellable>()
     private var pendingEvents: [KeepOSEvent] = []
@@ -44,6 +57,7 @@ final class KeepOSState: ObservableObject {
     private var activeExecutionTaskID: UUID?
     private var awaitingRunCompletion = false
     private var sawExecutionActivity = false
+    private var didResumePersistedRuns = false
 
     var selectedProject: KeepOSProject? {
         selectedProjectID.flatMap { id in projects.first { $0.id == id } }
@@ -107,6 +121,7 @@ final class KeepOSState: ObservableObject {
         self.appState = appState
         syncAttentionFromCowork()
         observeCowork()
+        Task { await resumePersistedAutonomousRuns() }
     }
 
     // MARK: - Store
@@ -136,6 +151,9 @@ final class KeepOSState: ObservableObject {
         agentPerformance = store.allPerformance()
         workflows = store.allWorkflows()
         threads = store.allThreads()
+        profiles = store.allProfiles()
+        ensembles = store.allEnsembles()
+        pipelines = store.allPipelines()
         var steps: [UUID: [KeepOSWorkflowStep]] = [:]
         for workflow in workflows {
             steps[workflow.id] = store.workflowSteps(workflowID: workflow.id)
@@ -196,13 +214,15 @@ final class KeepOSState: ObservableObject {
         projectID: UUID? = nil,
         context: String = "",
         autonomy: KeepOSAutonomyLevel = .supervised,
-        priority: KeepOSPriority = .normal
+        priority: KeepOSPriority = .normal,
+        desiredOutputs: String = ""
     ) throws -> KeepOSGoal {
         guard let store else { throw KeepOSError.storeUnavailable }
         var goal = KeepOSGoal(
             projectID: projectID ?? selectedProjectID,
             objective: objective,
             context: context,
+            desiredOutputs: desiredOutputs,
             priority: priority,
             autonomy: autonomy,
             status: .draft
@@ -388,18 +408,37 @@ final class KeepOSState: ObservableObject {
             netExtActive: appState?.netExtStatus == .active
         )
 
+        let autonomous = task.executionMode == .autonomous || goal?.autonomy == .autonomous
         var run = KeepOSRun(
             taskID: task.id,
             goalID: task.goalID,
             projectID: task.projectID,
             agentID: task.assignedAgentID,
-            status: .running,
+            status: autonomous ? .autonomous : .working,
             modelID: cowork.selectedModelID,
             fortressSnapshotJSON: snapshot,
             privacyRoute: decision.privacyRoute
         )
+        if let prepared = try? KeepOSRunWorkspace.prepare(runID: run.id) {
+            run.autonomous.workspacePath = prepared.path
+        }
+        run.autonomous.executionMode = autonomous ? .autonomous : task.executionMode
+        run.autonomous.objective = task.title
+        run.autonomous.completionContract = task.completionContract
+        run.autonomous.qualityGates = contractCompiler.compile(task: task)
+        run.autonomous.profileID = selectedProfileID
+        run.autonomous.routingExplanation = task.routingExplanation ?? decision.reason
+        if let usage = cowork.lastTokenUsage {
+            run.autonomous.tokenUsage = KeepOSTokenUsage(
+                inputTokens: usage.inputTokens,
+                outputTokens: usage.outputTokens
+            )
+        }
         run.appendStep("routed", detail: task.routingExplanation ?? decision.reason)
         run.appendStep("policy", detail: decision.reason)
+        if autonomous {
+            run.appendStep("autonomous", detail: "Persistent execution until quality gates pass")
+        }
         try store.upsertRun(run)
         runs.insert(run, at: 0)
 
@@ -420,10 +459,6 @@ final class KeepOSState: ObservableObject {
         await cowork.refreshManagedAgents()
         await cowork.enableDefaultToolsForTaskAndApply()
 
-        activeExecutionTaskID = task.id
-        awaitingRunCompletion = true
-        sawExecutionActivity = false
-
         eventBus.emit(
             category: .task,
             name: "task.execution.started",
@@ -440,16 +475,39 @@ final class KeepOSState: ObservableObject {
             attentionItems.insert(attention, at: 0)
         }
 
-        await cowork.sendFromHome()
-
-        if let conversationID = cowork.activeConversationID {
-            try attachConversation(conversationID, to: task.id, runID: run.id)
-        }
-
-        if cowork.statusMessage != nil, !(cowork.isSending || cowork.isStreaming) {
-            try finishActiveExecution(failed: true, summary: cowork.statusMessage)
-        } else if !(cowork.isSending || cowork.isStreaming) {
-            try finishActiveExecution(failed: false, summary: nil)
+        let stealUI = cowork.activeConversationID == nil
+        if stealUI {
+            await cowork.sendFromHome()
+            if let conversationID = cowork.activeConversationID {
+                try attachConversation(conversationID, to: task.id, runID: run.id)
+            }
+            await cowork.waitUntilTurnIdle()
+            let text: String
+            if let conversationID = cowork.activeConversationID {
+                text = await cowork.fetchAssistantText(for: conversationID)
+            } else {
+                text = ""
+            }
+            try await finishExecution(
+                taskID: task.id,
+                output: text,
+                failed: cowork.statusMessage != nil,
+                summary: cowork.statusMessage,
+                usage: cowork.lastTokenUsage
+            )
+        } else if let turn = await cowork.sendAutonomousInBackground(text: prompt, workspace: project?.workspacePath) {
+            if !turn.conversationID.isEmpty {
+                try attachConversation(turn.conversationID, to: task.id, runID: run.id)
+            }
+            try await finishExecution(
+                taskID: task.id,
+                output: turn.assistantText,
+                failed: turn.failed,
+                summary: turn.summary,
+                usage: turn.usage
+            )
+        } else {
+            try await finishExecution(taskID: task.id, output: "", failed: true, summary: cowork.statusMessage)
         }
     }
 
@@ -552,7 +610,7 @@ final class KeepOSState: ObservableObject {
         }
     }
 
-    // MARK: - Mission Control aggregates
+    // MARK: - Operations aggregates
 
     var openGoals: [KeepOSGoal] {
         goals.filter { $0.status != .completed && $0.status != .cancelled && $0.status != .failed }
@@ -650,42 +708,118 @@ final class KeepOSState: ObservableObject {
         awaitingRunCompletion = false
         activeExecutionTaskID = nil
         sawExecutionActivity = false
+        Task { @MainActor [weak self] in
+            let text = self?.cowork?.messages
+                .filter { !$0.isUser && !$0.isThinking && !$0.isToolMessage }
+                .map(\.textBody)
+                .joined(separator: "\n") ?? ""
+            try? await self?.finishExecution(taskID: taskID, output: text, failed: failed, summary: summary)
+        }
+    }
 
+    func finishExecution(
+        taskID: UUID,
+        output: String,
+        failed: Bool,
+        summary: String? = nil,
+        usage: CoworkTokenUsage? = nil
+    ) async throws {
         guard let store, var task = tasks.first(where: { $0.id == taskID }) else { return }
         if task.conversationID == nil, let conversationID = cowork?.activeConversationID {
             task.conversationID = conversationID
             try updateTask(task)
             attachThread(conversationID: conversationID, taskID: taskID)
         }
-        let assistantText = cowork?.messages
-            .filter { !$0.isUser && !$0.isThinking && !$0.isToolMessage }
-            .map(\.textBody)
-            .joined(separator: "\n") ?? ""
-        let hadError = failed || (cowork?.statusMessage != nil)
-        let verification = verifier.verify(task: task, assistantText: assistantText, hadError: hadError)
+        var assistantText = output
+        var hadError = failed
 
+        if let runID = task.runID, var run = runs.first(where: { $0.id == runID }),
+           run.autonomous.executionMode == .autonomous || !run.autonomous.qualityGates.isEmpty {
+            while true {
+                if let usage {
+                    run.autonomous.tokenUsage.mergeReported(KeepOSTokenUsage(
+                        inputTokens: usage.inputTokens,
+                        outputTokens: usage.outputTokens
+                    ))
+                }
+                KeepOSRunWorkspace.writeOutput(assistantText, runID: run.id)
+                let artifacts = KeepOSRunWorkspace.listFiles(runID: run.id).map(\.path)
+                let (next, decision) = autonomousLoop.decide(
+                    run: run,
+                    task: task,
+                    output: assistantText,
+                    hadError: hadError,
+                    artifactPaths: artifacts
+                )
+                run = next
+                run.summary = summary ?? run.summary
+                KeepOSRunWorkspace.writeMetadata(run)
+                try persistRun(run)
+
+                switch decision {
+                case .continueWith(let prompt):
+                    eventBus.emit(
+                        category: .verification,
+                        name: "run.gate.failed",
+                        detail: prompt,
+                        taskID: task.id,
+                        runID: run.id
+                    )
+                    guard let conversationID = run.conversationID, let cowork else { return }
+                    let turn = await cowork.sendToConversation(conversationID, text: prompt)
+                    assistantText = turn.assistantText
+                    hadError = turn.failed
+                    if let turnUsage = turn.usage {
+                        run.autonomous.tokenUsage.mergeReported(KeepOSTokenUsage(
+                            inputTokens: turnUsage.inputTokens,
+                            outputTokens: turnUsage.outputTokens
+                        ))
+                    }
+                case .needsUser(let reason):
+                    task.status = .waiting
+                    try updateTask(task)
+                    let attention = KeepOSAttentionItem(
+                        kind: .failedVerification,
+                        title: L10n.keepOSNeedsYou,
+                        detail: reason,
+                        recommendedAction: L10n.keepOSReviewAndRespond,
+                        projectID: task.projectID,
+                        goalID: task.goalID,
+                        taskID: task.id
+                    )
+                    try store.upsertAttention(attention)
+                    attentionItems.insert(attention, at: 0)
+                    return
+                case .failed(let reason):
+                    try completeTask(id: taskID, success: false)
+                    eventBus.emit(category: .verification, name: "task.verified", detail: reason, taskID: task.id)
+                    return
+                case .complete(let completeSummary):
+                    promoteRunArtifact(run: run, task: task, text: assistantText)
+                    extractVerifiedRunMemory(task: task, text: assistantText)
+                    task.status = .review
+                    try updateTask(task)
+                    eventBus.emit(category: .verification, name: "task.verified", detail: completeSummary, taskID: task.id)
+                    return
+                }
+            }
+        }
+
+        let verification = verifier.verify(task: task, assistantText: assistantText, hadError: hadError)
         if let runID = task.runID, var run = runs.first(where: { $0.id == runID }) {
             run.appendStep("verified", detail: verification.summary)
             run.verificationStatus = verification.status
             run.summary = summary ?? verification.summary
             run.endedAt = Date()
             run.status = verification.status == .failed || hadError ? .failed : .completed
-            try store.upsertRun(run)
-            if let idx = runs.firstIndex(where: { $0.id == run.id }) {
-                runs[idx] = run
-            }
+            try persistRun(run)
         }
-
         if verification.status == .failed || hadError {
             try completeTask(id: taskID, success: false)
-        } else if verification.status == .passed {
-            task.status = .review
-            try updateTask(task)
         } else {
             task.status = .review
             try updateTask(task)
         }
-
         if let memory = contextEngine.extractFromAssistantReply(
             assistantText,
             task: task,
@@ -695,7 +829,6 @@ final class KeepOSState: ObservableObject {
             memories.insert(memory, at: 0)
             eventBus.emit(category: .memory, name: "memory.extracted", detail: memory.content, taskID: task.id)
         }
-
         eventBus.emit(
             category: .verification,
             name: "task.verified",
@@ -857,6 +990,357 @@ final class KeepOSState: ObservableObject {
     func refreshWorkflowSteps(id: UUID) {
         let steps = workflowEngine.syncSteps(workflowSteps[id] ?? [], tasks: tasks)
         workflowSteps[id] = steps
+    }
+
+    @discardableResult
+    func generateWorkflow(from prompt: String) throws -> KeepOSWorkflow {
+        guard let store else { throw KeepOSError.storeUnavailable }
+        let (workflow, steps, definition) = workflowEngine.generate(from: prompt, projectID: selectedProjectID)
+        pendingWorkflowReview = definition
+        try store.upsertWorkflow(workflow)
+        for step in steps { try store.upsertWorkflowStep(step) }
+        workflows.insert(workflow, at: 0)
+        workflowSteps[workflow.id] = steps
+        selectedWorkflowID = workflow.id
+        eventBus.emit(category: .workflow, name: "workflow.generated", detail: workflow.name)
+        return workflow
+    }
+
+    func applyWorkflowEdit(_ prompt: String) throws {
+        guard let store, let id = selectedWorkflowID,
+              var workflow = workflows.first(where: { $0.id == id }) else { return }
+        let current = KeepOSJSON.decode(KeepOSWorkflowDefinition.self, from: workflow.definitionJSON)
+            ?? workflowEngine.parse(workflow.sourcePrompt)
+        let updated = workflowEngine.applyEdit(prompt, to: current)
+        workflow.definitionJSON = KeepOSJSON.encode(updated)
+        workflow.version += 1
+        workflow.updatedAt = Date()
+        workflow.sourcePrompt = prompt
+        try store.upsertWorkflow(workflow)
+        if let idx = workflows.firstIndex(where: { $0.id == id }) {
+            workflows[idx] = workflow
+        }
+        pendingWorkflowReview = updated
+        let steps = updated.steps.enumerated().map { index, title in
+            KeepOSWorkflowStep(workflowID: id, title: title, sortOrder: index)
+        }
+        for step in steps { try store.upsertWorkflowStep(step) }
+        workflowSteps[id] = steps
+    }
+
+    func exportSelectedWorkflow(yaml: Bool) -> String? {
+        guard let id = selectedWorkflowID,
+              let workflow = workflows.first(where: { $0.id == id }),
+              let definition = KeepOSJSON.decode(KeepOSWorkflowDefinition.self, from: workflow.definitionJSON)
+                ?? (workflow.sourcePrompt.isEmpty ? nil : workflowEngine.parse(workflow.sourcePrompt))
+        else { return nil }
+        return yaml ? workflowEngine.exportYAML(definition) : workflowEngine.exportJSON(definition)
+    }
+
+    // MARK: - Autonomous runs
+
+    var activeAutonomousRuns: [KeepOSRun] {
+        runs.filter { $0.status.isActive && ($0.autonomous.executionMode == .autonomous || $0.status == .autonomous || $0.status == .gateFailed || $0.status == .verifying) }
+    }
+
+    func isConversationDetached(_ conversationID: String) -> Bool {
+        runs.contains { $0.conversationID == conversationID && $0.autonomous.detached && $0.status.isActive }
+    }
+
+    func persistRun(_ run: KeepOSRun) throws {
+        guard let store else { return }
+        try store.upsertRun(run)
+        if let idx = runs.firstIndex(where: { $0.id == run.id }) {
+            runs[idx] = run
+        } else {
+            runs.insert(run, at: 0)
+        }
+    }
+
+    func detachRun(id: UUID) throws {
+        guard var run = runs.first(where: { $0.id == id }) else { return }
+        run.autonomous.detached = true
+        run.autonomous.lastActivity = Date()
+        run.appendStep("detached", detail: "UI detached — execution continues")
+        try persistRun(run)
+        if cowork?.activeConversationID == run.conversationID {
+            cowork?.closeConversation()
+        }
+        eventBus.emit(category: .task, name: "run.detached", detail: run.autonomous.objective, runID: run.id)
+    }
+
+    func attachRun(id: UUID) async {
+        guard var run = runs.first(where: { $0.id == id }) else { return }
+        run.autonomous.detached = false
+        run.autonomous.lastActivity = Date()
+        run.appendStep("attached", detail: run.conversationID ?? "")
+        try? persistRun(run)
+        inspectingRunID = id
+        selectedRunID = id
+        if let conversationID = run.conversationID {
+            await cowork?.openConversation(conversationID)
+        }
+        eventBus.emit(category: .task, name: "run.attached", detail: run.autonomous.objective, runID: run.id)
+    }
+
+    func pauseRun(id: UUID) throws {
+        guard var run = runs.first(where: { $0.id == id }) else { return }
+        run.autonomous.paused = true
+        run.status = .paused
+        run.appendStep("paused", detail: "")
+        try persistRun(run)
+        if activeExecutionTaskID == run.taskID {
+            awaitingRunCompletion = false
+        }
+    }
+
+    func resumeRun(id: UUID) async {
+        guard var run = runs.first(where: { $0.id == id }), let taskID = run.taskID else { return }
+        run.autonomous.paused = false
+        run.status = .autonomous
+        run.appendStep("resumed", detail: "")
+        try? persistRun(run)
+        if let conversationID = run.conversationID {
+            let prompt = run.autonomous.failedGates.isEmpty
+                ? "The session was interrupted. Continue the objective until the completion contract is satisfied.\n\nObjective:\n\(run.autonomous.objective)"
+                : gateEngine.continuationPrompt(
+                    objective: run.autonomous.objective,
+                    gates: run.autonomous.qualityGates,
+                    steer: run.autonomous.steerInstruction
+                )
+            if let turn = await cowork?.sendToConversation(conversationID, text: prompt) {
+                try? await finishExecution(
+                    taskID: taskID,
+                    output: turn.assistantText,
+                    failed: turn.failed,
+                    summary: turn.summary,
+                    usage: turn.usage
+                )
+            }
+        }
+    }
+
+    func stopRun(id: UUID) throws {
+        guard var run = runs.first(where: { $0.id == id }) else { return }
+        run.status = .cancelled
+        run.endedAt = Date()
+        run.appendStep("stopped", detail: "")
+        try persistRun(run)
+        if let taskID = run.taskID {
+            try completeTask(id: taskID, success: false)
+        }
+        if activeExecutionTaskID == run.taskID {
+            awaitingRunCompletion = false
+            activeExecutionTaskID = nil
+        }
+        if let conversationID = run.conversationID {
+            Task { await cowork?.stopGeneration(in: conversationID) }
+        } else {
+            Task { await cowork?.stopGeneration() }
+        }
+    }
+
+    func steerRun(id: UUID, instruction: String) throws {
+        guard var run = runs.first(where: { $0.id == id }) else { return }
+        run.autonomous.steerInstruction = instruction
+        run.appendStep("steered", detail: instruction)
+        try persistRun(run)
+    }
+
+    func leaveConversation() {
+        guard let conversationID = cowork?.activeConversationID else {
+            cowork?.closeConversation()
+            return
+        }
+        if let run = runs.first(where: { $0.conversationID == conversationID && $0.status.isActive && $0.autonomous.executionMode == .autonomous }) {
+            try? detachRun(id: run.id)
+            return
+        }
+        cowork?.closeConversation()
+    }
+
+    func resumePersistedAutonomousRuns() async {
+        guard !didResumePersistedRuns else { return }
+        didResumePersistedRuns = true
+        let recoverable = runs.filter {
+            $0.autonomous.executionMode == .autonomous
+                && $0.status.isActive
+                && !$0.autonomous.paused
+                && $0.status != .needsUser
+        }
+        for run in recoverable {
+            var recovered = run
+            recovered.appendStep("recovered", detail: "Resumed after launch")
+            try? persistRun(recovered)
+            guard let taskID = run.taskID else { continue }
+            var output = run.autonomous.lastOutput
+            if output.isEmpty, let conversationID = run.conversationID {
+                output = await cowork?.fetchAssistantText(for: conversationID) ?? ""
+            }
+            try? await finishExecution(taskID: taskID, output: output, failed: false)
+        }
+    }
+
+    var reportedUsageToday: KeepOSTokenUsage {
+        let start = Calendar.current.startOfDay(for: Date())
+        var total = KeepOSTokenUsage()
+        for run in runs where run.startedAt >= start {
+            total.mergeReported(run.autonomous.tokenUsage)
+        }
+        return total
+    }
+
+    func runDoctor() {
+        let local = cowork?.ollamaChatModels.count ?? 0
+        let cloud = cowork?.cloudProviders.filter { $0.enabled ?? true }.count ?? 0
+        doctorReport = doctor.diagnose(
+            coreRunning: cowork?.coreStatus == .running,
+            localModels: local,
+            cloudProviders: cloud,
+            workspacePath: selectedProject?.workspacePath,
+            mcpEnabled: cowork?.selectedEnabledMcpCount ?? 0
+        )
+    }
+
+    func routeModel(for task: KeepOSTask) -> KeepOSModelRoute? {
+        guard let cowork else { return nil }
+        let project = task.projectID.flatMap { pid in projects.first { $0.id == pid } }
+        let sensitive = (project?.policyNotes ?? "").lowercased().contains("local")
+            || task.riskLevel == .high || task.riskLevel == .critical
+        var candidates: [KeepOSModelCandidate] = []
+        for model in cowork.ollamaChatModels {
+            candidates.append(KeepOSModelCandidate(
+                modelID: model.name,
+                providerID: "ollama",
+                title: model.name,
+                isLocal: true,
+                supportsTools: model.supportsTools || CoworkModelToolSupport.heuristicForModelName(model.name)
+            ))
+        }
+        for provider in cowork.cloudProviders where provider.enabled ?? true {
+            for model in provider.models {
+                candidates.append(KeepOSModelCandidate(
+                    modelID: model,
+                    providerID: provider.id,
+                    title: model,
+                    isLocal: false,
+                    supportsTools: true
+                ))
+            }
+        }
+        return modelRouter.route(
+            task: task,
+            project: project,
+            profile: routingProfile,
+            candidates: candidates,
+            sensitive: sensitive
+        )
+    }
+
+    @discardableResult
+    func createProfile(agentID: String, name: String) throws -> KeepOSAgentProfile {
+        guard let store else { throw KeepOSError.storeUnavailable }
+        var profile = KeepOSAgentProfile(
+            agentID: agentID,
+            name: name,
+            modelID: cowork?.selectedModelID,
+            providerID: cowork?.selectedProviderID
+        )
+        try store.upsertProfile(profile)
+        profiles.append(profile)
+        selectedProfileID = profile.id
+        return profile
+    }
+
+    func duplicateProfile(id: UUID) throws {
+        guard let original = profiles.first(where: { $0.id == id }) else { return }
+        var copy = original
+        copy.id = UUID()
+        copy.name = original.name + " copy"
+        copy.createdAt = Date()
+        copy.updatedAt = Date()
+        try store?.upsertProfile(copy)
+        profiles.append(copy)
+    }
+
+    func deleteProfile(id: UUID) throws {
+        try store?.deleteProfile(id: id)
+        profiles.removeAll { $0.id == id }
+        if selectedProfileID == id { selectedProfileID = nil }
+    }
+
+    func selectProfile(_ profile: KeepOSAgentProfile) {
+        selectedProfileID = profile.id
+        if let model = profile.modelID {
+            cowork?.selectedModelID = model
+        }
+        if let workspace = profile.workspacePath, !workspace.isEmpty {
+            cowork?.workspacePath = workspace
+        }
+    }
+
+    func createPipeline(verticalID: String, templateID: String, title: String) throws -> KeepOSPipelineRun {
+        guard let store else { throw KeepOSError.storeUnavailable }
+        let template = KeepOSVerticalRegistry.all
+            .first { $0.id == verticalID }?
+            .pipelines.first { $0.id == templateID }
+        let stages = (template?.stages ?? []).map { KeepOSPipelineStage(id: $0.lowercased(), title: $0) }
+        let pipeline = KeepOSPipelineRun(
+            verticalID: verticalID,
+            templateID: templateID,
+            title: title,
+            stages: stages
+        )
+        try store.upsertPipeline(pipeline)
+        pipelines.insert(pipeline, at: 0)
+        return pipeline
+    }
+
+    func updatePipeline(_ pipeline: KeepOSPipelineRun) throws {
+        guard let store else { return }
+        var updated = pipeline
+        updated.updatedAt = Date()
+        try store.upsertPipeline(updated)
+        if let idx = pipelines.firstIndex(where: { $0.id == updated.id }) {
+            pipelines[idx] = updated
+        }
+    }
+
+    private func promoteRunArtifact(run: KeepOSRun, task: KeepOSTask, text: String) {
+        guard let store, !text.isEmpty else { return }
+        let artifact = KeepOSArtifact(
+            type: .markdown,
+            title: run.autonomous.objective.isEmpty ? task.title : run.autonomous.objective,
+            path: KeepOSRunWorkspace.root(for: run.id).appendingPathComponent("output.md").path,
+            content: String(text.prefix(8000)),
+            creatorAgentID: run.agentID,
+            projectID: task.projectID,
+            goalID: task.goalID,
+            taskID: task.id,
+            runID: run.id,
+            verificationStatus: .passed
+        )
+        try? store.upsertArtifact(artifact)
+        artifacts.insert(artifact, at: 0)
+    }
+
+    private func extractVerifiedRunMemory(task: KeepOSTask, text: String) {
+        guard let store else { return }
+        let snippet = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard snippet.count > 40 else { return }
+        let memory = KeepOSMemory(
+            type: .procedure,
+            tier: .longTerm,
+            content: String(snippet.prefix(400)),
+            source: "verified_run",
+            provenanceJSON: KeepOSJSON.encode(["taskID": task.id.uuidString]),
+            projectID: task.projectID,
+            goalID: task.goalID,
+            taskID: task.id,
+            agentID: task.assignedAgentID
+        )
+        try? store.upsertMemory(memory)
+        memories.insert(memory, at: 0)
     }
 
     private func extractMemoryFromCompletedGoal(_ goal: KeepOSGoal) throws {

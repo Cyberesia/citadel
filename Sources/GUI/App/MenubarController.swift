@@ -200,6 +200,7 @@ final class MenubarController: NSObject {
             statusLine.isEnabled = false
             menu.addItem(statusLine)
             menu.addItem(makeItem(L10n.openKeep, #selector(openCowork), keyEq: "k"))
+            menu.addItem(makeItem(L10n.openForge, #selector(openForge), keyEq: "g"))
             menu.addItem(.separator())
         }
         let modeMenu = NSMenu(title: L10n.mode)
@@ -225,6 +226,7 @@ final class MenubarController: NSObject {
 
     @objc private func openMonitor() { windows.showNetworkMonitor() }
     @objc private func openCowork() { windows.showCowork() }
+    @objc private func openForge() { windows.showForge() }
     @objc private func openRules() { windows.showRulesManager() }
     @objc private func openSettings() { windows.showSettings() }
     @objc private func modeAlert() { state.setMode(.alert) }

@@ -1,27 +1,34 @@
 import SwiftUI
 
-/// Dual-section shell navigation: Fortress (network) + Keep (agents).
+/// Triple-section shell navigation: Fortress (network) + Keep (agents) + Forge (media).
 public struct CitadelShellNavBar: View {
     @Binding var expandedSection: CitadelNavSection
     @Binding var fortressMode: FortressShellMode
     @Binding var coworkMode: CoworkShellMode
+    @Binding var forgeMode: ForgeShellMode
     /// Opens Keep’s in-app guide (only shown while Keep is expanded).
     var onKeepHelp: (() -> Void)?
     /// Opens Fortress’s in-app guide (only shown while Fortress is expanded).
     var onFortressHelp: (() -> Void)?
+    /// Opens Forge’s in-app guide (only shown while Forge is expanded).
+    var onForgeHelp: (() -> Void)?
 
     public init(
         expandedSection: Binding<CitadelNavSection>,
         fortressMode: Binding<FortressShellMode>,
         coworkMode: Binding<CoworkShellMode>,
+        forgeMode: Binding<ForgeShellMode>,
         onKeepHelp: (() -> Void)? = nil,
-        onFortressHelp: (() -> Void)? = nil
+        onFortressHelp: (() -> Void)? = nil,
+        onForgeHelp: (() -> Void)? = nil
     ) {
         _expandedSection = expandedSection
         _fortressMode = fortressMode
         _coworkMode = coworkMode
+        _forgeMode = forgeMode
         self.onKeepHelp = onKeepHelp
         self.onFortressHelp = onFortressHelp
+        self.onForgeHelp = onForgeHelp
     }
 
     public var body: some View {
@@ -39,6 +46,14 @@ public struct CitadelShellNavBar: View {
             } else {
                 compactPill(label: L10n.keep, systemImage: "building.columns.fill") {
                     expandedSection = .cowork
+                }
+            }
+
+            if expandedSection == .forge {
+                expandedForgeGroup
+            } else {
+                compactPill(label: L10n.forge, systemImage: "sparkles.rectangle.stack.fill") {
+                    expandedSection = .forge
                 }
             }
         }
@@ -203,6 +218,128 @@ public struct CitadelShellNavBar: View {
         }
         .buttonStyle(PrismHandButtonStyle())
         .help(L10n.keepHelpTitle)
+    }
+
+    // MARK: - Forge
+
+    private var expandedForgeGroup: some View {
+        HStack(spacing: 4) {
+            ForEach(ForgeShellMode.primaryCases) { mode in
+                navButton(
+                    label: mode.label,
+                    systemImage: mode.systemImage,
+                    isSelected: forgeMode == mode,
+                    accent: forgeAccentGradient,
+                    action: {
+                        withAnimation(PrismMotion.quick) {
+                            forgeMode = mode
+                            expandedSection = .forge
+                        }
+                    }
+                )
+            }
+
+            forgeMoreMenu
+
+            if onForgeHelp != nil {
+                forgeGuideButton
+            }
+        }
+        .padding(4)
+        .prismGlass(cornerRadius: 22, padding: 0)
+        .transition(.move(edge: .trailing).combined(with: .opacity))
+    }
+
+    @State private var forgeMoreOpen = false
+
+    private var forgeMoreMenu: some View {
+        Button {
+            forgeMoreOpen.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "ellipsis")
+                    .font(.ps(11, weight: .semibold))
+                Text(L10n.forgeMore)
+                    .font(.ps(12, weight: forgeMode.isSecondary ? .semibold : .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(forgeMode.isSecondary ? Color.white : PrismTheme.textSecondary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background {
+                if forgeMode.isSecondary {
+                    Capsule(style: .continuous)
+                        .fill(forgeAccentGradient)
+                        .shadow(color: PrismTheme.accentGlow, radius: 8, y: 2)
+                }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PrismHandButtonStyle())
+        .accessibilityLabel(L10n.forgeMore)
+        .popover(isPresented: $forgeMoreOpen, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(ForgeShellMode.secondaryCases) { mode in
+                    Button {
+                        withAnimation(PrismMotion.quick) {
+                            forgeMode = mode
+                            expandedSection = .forge
+                        }
+                        forgeMoreOpen = false
+                    } label: {
+                        Label(mode.label, systemImage: mode.systemImage)
+                            .font(.ps(12, weight: forgeMode == mode ? .semibold : .regular))
+                            .foregroundStyle(
+                                forgeMode == mode ? PrismTheme.textPrimary : PrismTheme.textSecondary
+                            )
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PrismHandButtonStyle())
+                    .accessibilityLabel(mode.label)
+                }
+            }
+            .padding(6)
+            .frame(minWidth: 188)
+        }
+    }
+
+    private var forgeGuideButton: some View {
+        Button {
+            onForgeHelp?()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "book.closed.fill")
+                    .font(.ps(11, weight: .semibold))
+                Text(L10n.forgeHelpShort)
+                    .font(.ps(12, weight: .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(PrismTheme.textSecondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background {
+                Capsule(style: .continuous)
+                    .strokeBorder(PrismTheme.borderSubtle.opacity(0.55), lineWidth: 1)
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PrismHandButtonStyle())
+        .help(L10n.forgeHelpTitle)
+        .accessibilityLabel(L10n.forgeHelpTitle)
+    }
+
+    private var forgeAccentGradient: LinearGradient {
+        LinearGradient(
+            colors: [
+                Color(red: 0.42, green: 0.62, blue: 0.56),
+                Color(red: 0.78, green: 0.58, blue: 0.36)
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
     }
 
     private var keepAccentGradient: LinearGradient {

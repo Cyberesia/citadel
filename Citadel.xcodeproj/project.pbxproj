@@ -15,7 +15,7 @@
 		068CCC4FB7A7E34C946FAAD3 /* CitadelLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD7860E0FB8E2E6655DC202 /* CitadelLocale.swift */; };
 		06D08A68DCDB5487C266BA8E /* CrestTrafficSparkline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A616BF76FD2DB72E2CA08B23 /* CrestTrafficSparkline.swift */; };
 		06F5161227DB5D534D19703A /* FortressHelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CDBF08F952EC361BFBAF9C /* FortressHelpCatalog.swift */; };
-		09090D5CF2F5D9975702AD25 /* HuggingFace in Frameworks */ = {isa = PBXBuildFile; productRef = 4BEEB48DAFFF5A1C092C6D2A /* HuggingFace */; };
+		09090D5CF2F5D9975702AD25 /* StableDiffusion in Frameworks */ = {isa = PBXBuildFile; productRef = 346D5AB70A26560CBE12D61A /* StableDiffusion */; };
 		095AE1B6598E6B923B851AC5 /* CoworkMarkdownFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB03DBB4238FECC7A1350E92 /* CoworkMarkdownFormatting.swift */; };
 		0A4944C68C237BF35DEC3362 /* SharedAskPolicyBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C59AFA7CD99AD08574D1425 /* SharedAskPolicyBridge.swift */; };
 		0AAAC3DAC3E064E6DC6A3919 /* CoworkCoreLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F69FA27E2F4E06ADA655DA /* CoworkCoreLifecycle.swift */; };
@@ -38,6 +38,7 @@
 		11D86C1ABCBC8CABF38E3F3E /* CoworkMcpToolSchemaSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B043B675565142799F6E5E5F /* CoworkMcpToolSchemaSanitizer.swift */; };
 		124C78B259C725BF4304F6CC /* CoworkMLXInstalledScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CFD58598A0BE24CDD48810 /* CoworkMLXInstalledScanner.swift */; };
 		12CF5D05282ECAAEBFD65CE2 /* CoworkProcVerbalPDFGlue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513292C48EC66D1AFE6711D9 /* CoworkProcVerbalPDFGlue.swift */; };
+		131327CF72B1AFD424A70AF0 /* ForgeModelPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1801ED8870D483F3ABA8470E /* ForgeModelPicker.swift */; };
 		1368B6F9B86A2928033402DD /* ColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A82BCCB8EBD38E90AECE00 /* ColorExtractor.swift */; };
 		13FFA2521DDE2A4F0FA3A852 /* KeepOSWorkflowEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1799F1B1D75FBBC5272D5A9 /* KeepOSWorkflowEngine.swift */; };
 		1403BD8BC9D106420E7BD0F4 /* SuspectEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 265498CD7FD368794A4A8A3C /* SuspectEngine.swift */; };
@@ -45,6 +46,8 @@
 		166652DFF05A404ABDF7350C /* CoworkCloudModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B2020FFE8FEDA21C01C8CC /* CoworkCloudModelCatalog.swift */; };
 		1759D34A190D846059E2507A /* CoworkQuickLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C68A54D7C5A79C4C9915D1C /* CoworkQuickLook.swift */; };
 		1810E0BA55EA5AEAC467E086 /* CoworkCoreClient+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29327834C1BA58E8E4B78759 /* CoworkCoreClient+Providers.swift */; };
+		1A8B1E2513AA1C90113E3381 /* ForgeModelInstallation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5382306D70CB6C830E4B9740 /* ForgeModelInstallation.swift */; };
+		1B022464B353A3641B52E0AE /* ForgeProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CED436BAA4DE38572A2583C /* ForgeProviders.swift */; };
 		1C51BE6F7275B46A5AC93C0B /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = BB9279AC754194442D11B73F /* MLXNN */; };
 		1D048E1A0919E0C55AF6E063 /* CoworkCoreClient+Teams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22532F4F24543064C7989DFF /* CoworkCoreClient+Teams.swift */; };
 		1E0FF48ECEEE7EE445188BCC /* FirewallTelemetryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B7D6B07142856C387BA4D7 /* FirewallTelemetryModels.swift */; };
@@ -52,13 +55,16 @@
 		1F2F9FE4F2014FDBA889B981 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F973EFBC18583869371C5720 /* Theme.swift */; };
 		1F364EB27A9BA41D1DE9670D /* IPCConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E88F116A51D0763FA3D188 /* IPCConnection.swift */; };
 		1F4303DC19B4C64CE85EA9BF /* MissionControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 579148F44C27C29D533BD034 /* MissionControlView.swift */; };
+		1F565313A5A4AD7FA4A41918 /* VideoDirectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9440C6B8DAAEFDF9993726F /* VideoDirectorView.swift */; };
 		2020E4B8C0055EEAA9F40A54 /* RuleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D48B50BDDCA65F9D43F00F15 /* RuleStore.swift */; };
 		20917A88E9C74FF7064F64EB /* FilterSocketFlowMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7DBFB1A562DCD08C758BAF0 /* FilterSocketFlowMapper.swift */; };
 		21C1A82AA72659E6395084C9 /* CoworkSkillsPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BC7048FBEB9FB3A743DB6A /* CoworkSkillsPicker.swift */; };
 		24A1E2DB8DAEEE79ACD73515 /* CoworkAgentSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5E4052640E4839EAB7EADEB /* CoworkAgentSettingsView.swift */; };
 		24D6E4F7D080436BD1A72066 /* KeepOSPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 364A26F4F04547070C0AF8D3 /* KeepOSPlanner.swift */; };
 		24D81E83C74D4425430FDDA9 /* CoworkDirectChatStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C6ABB58733451F05203BE1 /* CoworkDirectChatStore.swift */; };
+		2535C2EE336D641AB2486F2C /* KeepOSProfileChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 994B48B01F683A8EFCD0A476 /* KeepOSProfileChip.swift */; };
 		259F644B27D47F8DFDD9863D /* CoworkCoreClient+Channels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933A282AC2F9024133F252A4 /* CoworkCoreClient+Channels.swift */; };
+		25AB27669117C04995828440 /* KeepOSDoctor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6202C1CBF7A45508711E17BE /* KeepOSDoctor.swift */; };
 		2621EECE4FDA8BFCE72225DF /* CoworkMLXHubCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80D06F30C4E59B1034B6C49 /* CoworkMLXHubCache.swift */; };
 		26404463E0C3B75CB4629376 /* CoworkScheduledTasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BF581F1866A160D1C1F425 /* CoworkScheduledTasksView.swift */; };
 		27475644E1289FDC9EB8623E /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = E03D971DC77DF0D986EA0609 /* MLX */; };
@@ -66,6 +72,8 @@
 		28A8AF116BA02A62F53BBF96 /* CoworkModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B986293DB032C04CE97F55 /* CoworkModels.swift */; };
 		28C46FD07FE16CFC9BDEA2BB /* SocketInventorySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B454C5974EB1FC1B76DDDE0 /* SocketInventorySource.swift */; };
 		295847BC4D5350988E7EF8A4 /* ProcessExecutableLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042F3281B000E4BA772BB39A /* ProcessExecutableLookup.swift */; };
+		29AB733BB33C52EF799A8C81 /* ForgeModelRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA757D059EA64AEC8235F26 /* ForgeModelRegistry.swift */; };
+		2A573AC0CA00C2ACDCB61911 /* ForgePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB83C00A68C6D7A02A1BD47 /* ForgePersistence.swift */; };
 		2A7AC869CE9C0D382C1A394E /* KeepHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1FAD2A374D7AFBE1E70004 /* KeepHelpView.swift */; };
 		2B15AD0B1EA3989AEB73CA40 /* CoworkWorkspaceSpotlightSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1978A1A0ED90953D0DD3BA73 /* CoworkWorkspaceSpotlightSearch.swift */; };
 		2B49A7E566CD978273FA531E /* LsofSocketScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EFBD5A661FA7A9A1263FBF1 /* LsofSocketScanner.swift */; };
@@ -73,9 +81,11 @@
 		2BF1631795D31FA1C2145A1E /* CoworkDirectChatStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C6ABB58733451F05203BE1 /* CoworkDirectChatStore.swift */; };
 		2C412895C353E21128A4E26D /* CoworkMLXNativeRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862BD9EA5FD94370A62B0A90 /* CoworkMLXNativeRuntime.swift */; };
 		2C628788DFDED2D8FC731A3E /* LivingCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36ECE38DDB25060AB42B7B4C /* LivingCanvas.swift */; };
+		2E35D1DE9739968E1BDC23CC /* KeepOSControlRoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49193CAB724FD326F88527B8 /* KeepOSControlRoomView.swift */; };
 		2F53D2A43542E0B539E1FBA0 /* CoworkThinkingTagStreamParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED69BFE47F87284D658667B /* CoworkThinkingTagStreamParser.swift */; };
 		2F62A2834EE0133136A3E633 /* CoworkCoreClient+Extended.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A0C4DD17827DC02E51693C /* CoworkCoreClient+Extended.swift */; };
 		2F725920D7A7C283BBC1E0FC /* CoworkWorkspaceSpotlightSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1978A1A0ED90953D0DD3BA73 /* CoworkWorkspaceSpotlightSearch.swift */; };
+		2FA66B053DB686D5AA31FB90 /* ForgeHelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54417B77DF8237FAF9DF769 /* ForgeHelpCatalog.swift */; };
 		2FA79D27CE0974BF3B3AD54C /* CoworkMessageBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0C001908C705284449B3B5 /* CoworkMessageBubble.swift */; };
 		3080246D6133AED90C345A70 /* CoworkTeamWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7C5E241CCF13266BF3E3D4 /* CoworkTeamWorkspaceView.swift */; };
 		30BEC834FA8D8F26F9A59DDD /* CoworkWebSocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA47382B8E77C5B0C9186F59 /* CoworkWebSocketClient.swift */; };
@@ -92,16 +102,21 @@
 		36224350E768BF7D25E9D3FA /* CitadelGitHubReleaseChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A640837F3318CB7CB20AAC6D /* CitadelGitHubReleaseChecker.swift */; };
 		372501CCF201DAC5AAB078C2 /* CoworkConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A280FC3B93695BE494D2B96 /* CoworkConversationView.swift */; };
 		3757885EC0F1447664DAE593 /* CoworkSessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C733C17CC5616614B94FD04 /* CoworkSessionsView.swift */; };
+		3761363C23E20958391EF992 /* ForgeState+Generation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538C18B96E8296F0647DDA2A /* ForgeState+Generation.swift */; };
 		37817BBD799BBB87BCC22074 /* CoworkModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B986293DB032C04CE97F55 /* CoworkModels.swift */; };
 		379973C60CB1387F980A0045 /* CoworkCloudModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B2020FFE8FEDA21C01C8CC /* CoworkCloudModelCatalog.swift */; };
 		393B66804D064C8187B4B016 /* CoworkAssistantEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570E8ED522F22938356A5690 /* CoworkAssistantEditorView.swift */; };
 		39A11A33A27A3FD546382FFD /* CoworkCoreClient+Channels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933A282AC2F9024133F252A4 /* CoworkCoreClient+Channels.swift */; };
 		39BCE37D102E26F14ACDBD95 /* CoworkDocumentContextParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879EC140F70B2AF1E8911E6A /* CoworkDocumentContextParser.swift */; };
+		3ABABD7C88ABEB4936D8E35A /* CoworkHuggingFaceToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C1E3124E99C527AF1A0A320 /* CoworkHuggingFaceToken.swift */; };
 		3B2BF25B7C9AD3F1FDC16F0C /* CoworkCloudDirectChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1036DCCEAE0003AAADAEBD /* CoworkCloudDirectChat.swift */; };
+		3BD9F26BA408764C8132C664 /* ForgeLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AC4A280990A9EB45F33881 /* ForgeLocale.swift */; };
 		3BED492BA2D59D1DEC88A5B7 /* SharedRuleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B45BC43CCD6701D5BB72DF /* SharedRuleBridge.swift */; };
 		3D219D2345FAB905FDB2B046 /* MonitorViewOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFAD4C040BDDF5FF3CA878C /* MonitorViewOptions.swift */; };
 		3D79EA9702A04B455BDF536F /* CoworkToolCallNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0924B984E5C87F96011D42B2 /* CoworkToolCallNormalizer.swift */; };
+		3DC3ADD249AD2657001BA0E8 /* ForgeMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1FB22D3876E71C0FB7BEC0 /* ForgeMedia.swift */; };
 		3E7B5BD6C49963E8E9F26848 /* NettopRateSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCDBECE1C220AD97FDB684B /* NettopRateSampler.swift */; };
+		3EB5FE48BB00C44C5F6355C9 /* ForgeSharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F24FC829797D97B84D54B4 /* ForgeSharedViews.swift */; };
 		3F7F45ADBB1D993B88FC5CFA /* ProcessFamilyRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CDB1B118C29A0DA198A1456 /* ProcessFamilyRow.swift */; };
 		40FAEE9A3F8E7DFC61C31CC9 /* ProcessRole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B012DF3086ADC6E3DEDF2F /* ProcessRole.swift */; };
 		42AFF8F0856B3619CE59E0AA /* AppGroupJSONStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 579513832EA67D478D2E2F5B /* AppGroupJSONStore.swift */; };
@@ -109,8 +124,10 @@
 		438D7B701A76CEE1037FD6F2 /* CoworkCoreClient+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29327834C1BA58E8E4B78759 /* CoworkCoreClient+Providers.swift */; };
 		447348DE6C00F1932F45D473 /* CoworkProcVerbalPDFGlue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513292C48EC66D1AFE6711D9 /* CoworkProcVerbalPDFGlue.swift */; };
 		46C47D21AA6AAB9957455414 /* CoworkMarkdownProseNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44559B730DC17428E4B0C653 /* CoworkMarkdownProseNormalizer.swift */; };
+		48FEF4AD3951AF3AD58FB8CB /* ForgeTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE589E3716249B97802502FA /* ForgeTime.swift */; };
 		491F94738FFB47B58C676D19 /* NettopRateSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCDBECE1C220AD97FDB684B /* NettopRateSampler.swift */; };
 		495F64FD58E7588D509B65D6 /* FlatFlowMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDCD34F9E1269EB06C468105 /* FlatFlowMapView.swift */; };
+		499AB6141AF73A4C40E5E0B5 /* ForgeMLXServeProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A64B4E76A37B5D9DF7C6D3 /* ForgeMLXServeProviders.swift */; };
 		49AF7D9D88D8A7EFE347C6FE /* MemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8C6B943625F562374F7767F /* MemoryView.swift */; };
 		49FE0FA46A59EF0176F1E6A1 /* CoworkCoreLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F69FA27E2F4E06ADA655DA /* CoworkCoreLifecycle.swift */; };
 		4A08545B795E884FD2339874 /* CoworkMLXKleeHuggingFaceAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F10847F0BF32E48C0B27BA /* CoworkMLXKleeHuggingFaceAPI.swift */; };
@@ -118,6 +135,7 @@
 		4AE637F2D07541979C4BE650 /* KeepOSTaskModelPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A261BF21FB150617B7FBE4 /* KeepOSTaskModelPicker.swift */; };
 		4AF5911CD72E55E819C450A9 /* CoworkTeamsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F7382ADE1FCA76225B4EB69 /* CoworkTeamsView.swift */; };
 		4BC565FFFDB0792CBF258E85 /* CoworkWebSocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA47382B8E77C5B0C9186F59 /* CoworkWebSocketClient.swift */; };
+		4C3B31E7C5CCFA45919DB9AA /* ResearchWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C34BB1343F3AB85106570367 /* ResearchWorkspaceView.swift */; };
 		4E27B141798A2E813EEE92D3 /* FortressHelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3CDBF08F952EC361BFBAF9C /* FortressHelpCatalog.swift */; };
 		4F14E7A41832CDA3A40021E7 /* FortressShellMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF88044EE4B2A0E029C6ED76 /* FortressShellMode.swift */; };
 		4F71AC7C6D78D32C77E13D57 /* CoworkMLXHubCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80D06F30C4E59B1034B6C49 /* CoworkMLXHubCache.swift */; };
@@ -125,7 +143,7 @@
 		50D65DE02ECFFE400D6E4938 /* RuleStoreSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4807652BE7B89B477C6C2A3B /* RuleStoreSchema.swift */; };
 		513D4DC71DC9F9C6753B3061 /* CoworkGFMTableMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466B9F3E1F7A745704D603B0 /* CoworkGFMTableMarkdown.swift */; };
 		5192B91EEE79B538C9C9B75B /* CitadelLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD7860E0FB8E2E6655DC202 /* CitadelLocale.swift */; };
-		51C1619D37E92D0587F1653C /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = A2AC8AE3565F0BD0E85D1EC7 /* Tokenizers */; };
+		51C1619D37E92D0587F1653C /* HuggingFace in Frameworks */ = {isa = PBXBuildFile; productRef = 4BEEB48DAFFF5A1C092C6D2A /* HuggingFace */; };
 		523E17A7586B96FDED5221A1 /* CoworkIndexableDocumentTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17E944D389DBBD6CA789FC1 /* CoworkIndexableDocumentTypes.swift */; };
 		52DDEE0D0BD636F4F1E1757A /* CoworkOllamaModelsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0DC43DB71A35A42421C364 /* CoworkOllamaModelsAPI.swift */; };
 		53DDE728C84B519D5D447C93 /* CoworkCoreClient+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29327834C1BA58E8E4B78759 /* CoworkCoreClient+Providers.swift */; };
@@ -134,6 +152,7 @@
 		559B54C89CC9957EF63CE3BB /* CoworkExtendedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F285260EE552F866CACA0AE9 /* CoworkExtendedModels.swift */; };
 		55F589D0992A7BC2AB9557C3 /* CoworkWorkspacePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 553EE0D5B5D2144DE17A2933 /* CoworkWorkspacePanel.swift */; };
 		5681BF14DDA8574740A8ADA8 /* CoworkCoreClient+Channels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933A282AC2F9024133F252A4 /* CoworkCoreClient+Channels.swift */; };
+		568EF0EC4428BDFF91358DBB /* ForgeMuseTalkPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = B37CCB7C195A967BE3B574AD /* ForgeMuseTalkPipeline.swift */; };
 		570E9C84963C76303EB4B210 /* FirewallRuleEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 804F248D7A222DE61E9F4747 /* FirewallRuleEvaluator.swift */; };
 		57690731013BCCE5DE6711E5 /* CoworkModelPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D111039C13E60C49DB7E86C2 /* CoworkModelPicker.swift */; };
 		57842CE683895249153A32C8 /* CoworkDocumentContextParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 879EC140F70B2AF1E8911E6A /* CoworkDocumentContextParser.swift */; };
@@ -163,14 +182,18 @@
 		64BDEC1FE08FF823364AE62C /* CoworkMcpCurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7871D353DB8F1E28EECEAF89 /* CoworkMcpCurator.swift */; };
 		64CC55165E5200072B8A06A0 /* CoworkStreamDeltaCoalescer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0360960CF02471B232E1325A /* CoworkStreamDeltaCoalescer.swift */; };
 		65074BAF442D5300A8189208 /* CoworkState+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CD1DD1257D4AC8488DE80F /* CoworkState+Providers.swift */; };
+		65CA77E0E7D3536D0CA525BA /* CoworkHuggingFaceToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C1E3124E99C527AF1A0A320 /* CoworkHuggingFaceToken.swift */; };
 		65E3556A1F23E88CDAE6DFFD /* SQLiteHandle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4207CDBBE0355B5449F9B091 /* SQLiteHandle.swift */; };
 		66740DE33C4171002E85455F /* GeoResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF2F8013CB5409F92F936E1F /* GeoResolver.swift */; };
 		66A1F69C92BA8A69756D4129 /* CoworkModelBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2512ABE367C5BBD353FD9FB /* CoworkModelBadge.swift */; };
+		672B09CB178ACA3CFE696FF2 /* ForgeMLXImageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4AEDBAF556BD4A28F467DD1 /* ForgeMLXImageProvider.swift */; };
 		678F75DFB6E1FC316A65D0F3 /* CoworkProvidersManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA40C21FFB1887E6A2D3C0E /* CoworkProvidersManagerView.swift */; };
 		67AE14FA1B55F55060B1C8B5 /* CoworkState+Teams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DDC31ACB5638998D553C2D0 /* CoworkState+Teams.swift */; };
 		68D82F2E7904EC14CAF3844F /* CountryCentroids.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1657408F2FA0A01F0FBFE69C /* CountryCentroids.swift */; };
 		6923F2F76CB90BBAE9B09EFB /* DNSMessageCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC82532478AFE30CD68A8215 /* DNSMessageCodec.swift */; };
+		69CA1D1EF0D52A66F6DB7E63 /* KeepOSEnsemble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4449B4D88CDFD2532CFBB381 /* KeepOSEnsemble.swift */; };
 		6AB044A7DBE18A411136FD59 /* CoworkConversationUsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3FE4DA9B24D6DF9E664AE51 /* CoworkConversationUsageView.swift */; };
+		6B016DD8D73BEFFDB9338893 /* ForgeMLXServeRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E703EF152BC6B422763B539 /* ForgeMLXServeRuntime.swift */; };
 		6C5969ADC528EFD9B7972A5A /* CoworkPromptCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63ABDCC4F1951CAA168AC3F9 /* CoworkPromptCard.swift */; };
 		6C948BD343F7D57C6075B3EB /* FortressFirewallBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53A7EF8464EAD4AB02FD5FD /* FortressFirewallBridge.swift */; };
 		6CC22694445EC6857BE3C51B /* LoginItemHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6B29F4C50A05218A59FC60 /* LoginItemHelper.swift */; };
@@ -179,6 +202,7 @@
 		6E88A5D1ECCD3AE430EEAD77 /* CoworkAttachmentBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D45703B3C318BBD346E07B2 /* CoworkAttachmentBar.swift */; };
 		6EC732DCAADDCEAD8ECB85FB /* CoworkIndexableDocumentTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17E944D389DBBD6CA789FC1 /* CoworkIndexableDocumentTypes.swift */; };
 		6EE978432214673C4ACAB558 /* CoworkModelToolSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D540CC892AC5A8E1B33BCE8 /* CoworkModelToolSupport.swift */; };
+		6EF8E7FEF413E88402751A64 /* KeepOSQualityGates.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB62F91FFAB87BAC59D8A34D /* KeepOSQualityGates.swift */; };
 		701341362D84D7170C0D5193 /* FirewallEnums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0373BAF3AF540CAA348114B2 /* FirewallEnums.swift */; };
 		70831D2DE2AEE4BB5EE0703B /* CoworkToolCallBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 058CBE15AB7076F2FDC54802 /* CoworkToolCallBubble.swift */; };
 		7139359594EC5D17F60DB467 /* MenubarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73955EBA6B0BB9EC2ACC808 /* MenubarController.swift */; };
@@ -195,6 +219,8 @@
 		75147158C2DA8BAC2BAE4956 /* MapViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3DBE589ED31DA4C8D179C9D /* MapViewport.swift */; };
 		7565624165F6B9F60F6783EE /* CoworkMcpToolSchemaSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B043B675565142799F6E5E5F /* CoworkMcpToolSchemaSanitizer.swift */; };
 		767B8209877FAD7B70CD4DFB /* CoworkToolCallNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0924B984E5C87F96011D42B2 /* CoworkToolCallNormalizer.swift */; };
+		76A2FD47E629C63A1A786E16 /* KeepOSWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E85F60CC7AC473DC6874E48 /* KeepOSWorkspace.swift */; };
+		780951A80CE83E243312BE59 /* ForgeHelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54417B77DF8237FAF9DF769 /* ForgeHelpCatalog.swift */; };
 		781D55B596269331152CBBF1 /* ProcessExecutableLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042F3281B000E4BA772BB39A /* ProcessExecutableLookup.swift */; };
 		7829EE666A77D597EE189E7E /* CoworkProviderExtraConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3005C45AE34A67B4846279E6 /* CoworkProviderExtraConfigStore.swift */; };
 		791D3E17CD6CFB3D1907E118 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B39B19C600B9CD2B2BD9A2 /* main.swift */; };
@@ -203,6 +229,7 @@
 		7A41F3AD91D4E4DF42B4A6F3 /* MetricSparkline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EDFE504CCDFB0B6CE5CDCB6 /* MetricSparkline.swift */; };
 		7B7A94B454166AD00EC9EDC2 /* CoworkGFMTableMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466B9F3E1F7A745704D603B0 /* CoworkGFMTableMarkdown.swift */; };
 		7C63DC62D944DAD3667A14F7 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF895404BC13443EDD9F4720 /* Logger.swift */; };
+		7CEDF069EA56EE32D7B6E69F /* AgentFactoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4119FEA0E38E637F803EA70D /* AgentFactoryView.swift */; };
 		7E25331791A05E8443395540 /* CoworkCoreClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44889A24AF5507D9392A6A5B /* CoworkCoreClient.swift */; };
 		7E5143BC293CE76B05EA8DDB /* CoworkChannelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24448559F441C6EB2B48ECF /* CoworkChannelModels.swift */; };
 		7EDBC5313B3C631B9E7E90BC /* BreadcrumbBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 512A1AF3C12A1F34F0C493A6 /* BreadcrumbBar.swift */; };
@@ -210,16 +237,20 @@
 		808A38E9C3EBD7CD258696E1 /* CitadelMicrophoneRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA5E893B5551FE3228FE343 /* CitadelMicrophoneRecorder.swift */; };
 		81676CA340BCB41BA6BE1762 /* CoworkOllamaChatStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054F5CD7EB5999E6802F61B5 /* CoworkOllamaChatStream.swift */; };
 		81B4585026539B97DE73D9B0 /* CoworkCoreClient+WebUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72449E36D2CF598F89EB2A6F /* CoworkCoreClient+WebUI.swift */; };
+		822D49C0EC5A2518D395F8B9 /* ForgeMLXPythonRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD615C553CDE25C150DEDFA /* ForgeMLXPythonRuntime.swift */; };
 		827612AE714CCCB16E9C9B21 /* CoworkMLXModelManagerContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C731E03288278C2D0747DE8D /* CoworkMLXModelManagerContent.swift */; };
 		83A3DB5D7DE3D91FA9999471 /* PFCommandExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BC675AF66EACF74F47CFA6B /* PFCommandExecutor.swift */; };
 		84C8455293059C8F94F5954C /* FortressMapPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707F4E29972E1200C62F26B3 /* FortressMapPane.swift */; };
 		8649B219C4A950DD8CA588CA /* PFRuleTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB3CE7E977CAAED2E87AFE9B /* PFRuleTranslator.swift */; };
+		879EBF5328E0BD2BB38AE9CE /* ForgeHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70F1A7F36908DB54F92634C /* ForgeHelpView.swift */; };
 		87A025E79F53495B2D21F1F9 /* CoworkProviderExtraConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3005C45AE34A67B4846279E6 /* CoworkProviderExtraConfigStore.swift */; };
+		88BDC1D1C4083E8E0278B069 /* ForgeDomain.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2D5651FDF8FA2D55D75B188 /* ForgeDomain.swift */; };
 		8AD8C3645CBB86736ED8F8F5 /* ThroughputSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC64FC406621DE1C5884FBE /* ThroughputSampler.swift */; };
 		8AF6791A1DBA5CDA8BFF5CF8 /* CoworkMcpCurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7871D353DB8F1E28EECEAF89 /* CoworkMcpCurator.swift */; };
 		8BCFF320BA4F3017D1229A53 /* KeepOSState.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA9C87F7F0821E10782CDE2 /* KeepOSState.swift */; };
 		8CB231D5D2E0537B378CB6AA /* CoworkToolCallNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0924B984E5C87F96011D42B2 /* CoworkToolCallNormalizer.swift */; };
 		8D46F5E3E8C12D4343F4357A /* PrismMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFF83A5F320A8F93A2BDDF6 /* PrismMotion.swift */; };
+		8D8E34BAD181C7F320D15D64 /* KeepOSProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = E151190E8B38DB9CBA6C91E7 /* KeepOSProfiles.swift */; };
 		8EAB16A51EA0333458EE9797 /* CoworkMcpBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9E9172E87E347AECB88640 /* CoworkMcpBootstrap.swift */; };
 		8EE057BF061CC89F0C7C9A3B /* CoworkMLXModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCF5B1641AD8BDB4B5FA14A /* CoworkMLXModelCatalog.swift */; };
 		901A22D14FD52241679D5BB8 /* CoworkOfficeOpenXMLExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76556F004C6F0E585D7BBB0B /* CoworkOfficeOpenXMLExtractor.swift */; };
@@ -234,6 +265,7 @@
 		93C1F927D6C0CD8D3F4B5020 /* CoworkMLXModelCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCF5B1641AD8BDB4B5FA14A /* CoworkMLXModelCatalog.swift */; };
 		941D7FFB5AFB85E7E217633C /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF895404BC13443EDD9F4720 /* Logger.swift */; };
 		941FC278E72C30066B5D6601 /* CitadelShellRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D48358A81027E3CF28C4F53D /* CitadelShellRouter.swift */; };
+		95B9950FB62AFD6CF26AAEA6 /* ForgeJobSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2D0A8B983BD8F5FE5EB1A1 /* ForgeJobSystem.swift */; };
 		95D3992AF50ADD14208F6EAD /* HelperXPCSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F612CF3ECAE3FFE2EE024B /* HelperXPCSession.swift */; };
 		95D891240DD72CC70A28E74B /* SQLiteHandle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4207CDBBE0355B5449F9B091 /* SQLiteHandle.swift */; };
 		96A1CEACB46761E1EBD66F36 /* CoworkSessionComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA7FE702E8BE8F852E3D877 /* CoworkSessionComposer.swift */; };
@@ -248,11 +280,14 @@
 		9D7A112A879624CD5D1424E8 /* CoworkMLXInstalledScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CFD58598A0BE24CDD48810 /* CoworkMLXInstalledScanner.swift */; };
 		9D8016A117618393791FD42E /* FirewallRuleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F07EC59031AA1E145DF2140 /* FirewallRuleModels.swift */; };
 		9DCC79EDB7FF573FE3AD13F6 /* CoworkMarkdownFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB03DBB4238FECC7A1350E92 /* CoworkMarkdownFormatting.swift */; };
+		9F2D523FEAF267E4DCC3A0E6 /* AutonomousRunInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D4D1A0C6DC864F1FE4F58EA /* AutonomousRunInspector.swift */; };
+		9F4FD84974F448C2CF0CB327 /* ForgeEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2340321A02786BB549C35B28 /* ForgeEditing.swift */; };
 		A095D80EFD6B36D09283FC31 /* CoworkUsageChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6F8EBCDEEC67FABFBAEDF3 /* CoworkUsageChip.swift */; };
 		A09DADE3829DFA3A6E70EB5B /* NetMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F60A1B9B06724ACB80DDE7 /* NetMonitor.swift */; };
 		A0BDA1857AF3A037CB89160C /* CoworkMarkdownProseNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44559B730DC17428E4B0C653 /* CoworkMarkdownProseNormalizer.swift */; };
 		A10E869DEA38CBE3C59832BB /* KeepOSCommandBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089708632AB63490BF9B016B /* KeepOSCommandBar.swift */; };
 		A1676862728D19E9D6911989 /* NettopRateSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCDBECE1C220AD97FDB684B /* NettopRateSampler.swift */; };
+		A1999EE9F55CFAFAB45F273B /* ForgeShellMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD155D1587459A3747193664 /* ForgeShellMode.swift */; };
 		A42C7FA3B7585A0BD429A658 /* CitadelVoiceScribe.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B2B6DC7C22536E196AD551 /* CitadelVoiceScribe.swift */; };
 		A49F07BB3006B25A70AC34D7 /* CitadelGitHubReleaseChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A640837F3318CB7CB20AAC6D /* CitadelGitHubReleaseChecker.swift */; };
 		A54FD79869EC128B89B2D6AE /* FlowIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCA7CA591CB0CDB9732FB23 /* FlowIndex.swift */; };
@@ -266,9 +301,11 @@
 		A92D5063FC15137EBD732694 /* CoworkMarkdownFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB03DBB4238FECC7A1350E92 /* CoworkMarkdownFormatting.swift */; };
 		A975E14C67B3E8CD8E55D61B /* FortressRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC2E9E33AA7FB7AD7822623 /* FortressRulesView.swift */; };
 		AA2A03C0131B8FD606A40E40 /* FortressDemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E52D679D63BC23F275FF57 /* FortressDemoData.swift */; };
+		AA583BD87CD075DD9F5D980C /* ForgePromptEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4099C3597B490C83E44FBD4B /* ForgePromptEditor.swift */; };
 		AA99925B7E3A6362D03622BA /* CitadelAppleSpeechEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3154C82DB737DA467A4D3073 /* CitadelAppleSpeechEngine.swift */; };
 		ABF0ED0B2588B72F51FD7749 /* CoworkBYOKCostControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B48BE1D2AA94A3DD8E46EC4F /* CoworkBYOKCostControlView.swift */; };
 		ABF13172F3B406C694A9D6A8 /* SystemExtensionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F81D074327352C74AE3D2E6 /* SystemExtensionManager.swift */; };
+		ACBB0B77E78205F47A5DAC52 /* ForgeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA33603445CBF4FCD73FB19 /* ForgeState.swift */; };
 		ACFFCBEABDB41C2ECC8090FB /* EarthMapTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642FDE8495C68F7738C24524 /* EarthMapTexture.swift */; };
 		AD000C663C66912B75E588AF /* KeepOSStoreSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75C997EAA6FFD4AA73749C1 /* KeepOSStoreSchema.swift */; };
 		AD05A47B79C5B538638E90A7 /* CoworkHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CEF5D96C930D078ABDC920 /* CoworkHomeView.swift */; };
@@ -282,6 +319,7 @@
 		B202767B033A59797E68C921 /* KeepOSModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 281DFF991D8B8F7D3860F704 /* KeepOSModels.swift */; };
 		B2E503E20D2DD9DA62695D0A /* CoworkProcVerbalPDFGlue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513292C48EC66D1AFE6711D9 /* CoworkProcVerbalPDFGlue.swift */; };
 		B3229ABE0254BCED281C6BFB /* CoworkMLXInstalledScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CFD58598A0BE24CDD48810 /* CoworkMLXInstalledScanner.swift */; };
+		B43C0C421AABD80E14C250A8 /* ForgeMLXVideoProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EC2D10686F7EDB5FA1B2D4 /* ForgeMLXVideoProvider.swift */; };
 		B4CFAB512041E7CFA5462469 /* CoworkAssistantPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36BE6DABD239470003A70C16 /* CoworkAssistantPicker.swift */; };
 		B4E20F7E887830198C85FDA6 /* CitadelAgentProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CCB1F084F7942EB9C179D43 /* CitadelAgentProcess.swift */; };
 		B50B30593873E18B9E32CBF6 /* CoworkCloudModelsManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB1AFE04637A38144BD6EFB /* CoworkCloudModelsManagerView.swift */; };
@@ -291,6 +329,7 @@
 		B80F143DFD466CC11AC329B1 /* CoworkModelToolSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D540CC892AC5A8E1B33BCE8 /* CoworkModelToolSupport.swift */; };
 		B86B02F743005787C72D4641 /* CitadelLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD7860E0FB8E2E6655DC202 /* CitadelLocale.swift */; };
 		B88677487EEE08A8BFB5D2DF /* CoworkOfficeOpenXMLExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76556F004C6F0E585D7BBB0B /* CoworkOfficeOpenXMLExtractor.swift */; };
+		B8F0CC1E64187C80244AD27D /* ForgeLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AC4A280990A9EB45F33881 /* ForgeLocale.swift */; };
 		B8F6E100F7C783CF57FDD922 /* CoworkPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD6B7A25A3BF95594893DE5 /* CoworkPlaceholder.swift */; };
 		B9787AC438A85A7A324531CC /* KeepOSStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28FDDFA6E47F532ADDFE731 /* KeepOSStore.swift */; };
 		B982B88BE648FCCE774F9C43 /* ProcessSigningIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D9ACD9709A887399293B8A /* ProcessSigningIdentity.swift */; };
@@ -306,6 +345,7 @@
 		BD2E85FE605A1593DC86E702 /* BlocklistManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7283FD3E2CBDB76E0445A9C /* BlocklistManager.swift */; };
 		BE61D8F5079A70A4CCFA0ABC /* NetMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F60A1B9B06724ACB80DDE7 /* NetMonitor.swift */; };
 		BE633EF081588EA4D631313E /* FortressViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C781F95E860789061201EA /* FortressViewModel.swift */; };
+		BE639564DD63109C2427BB26 /* ForgeHelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54417B77DF8237FAF9DF769 /* ForgeHelpCatalog.swift */; };
 		BF347F55AB861DB13D5EB9FC /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F328F8112E08B6E1A484AF3 /* AnalyticsView.swift */; };
 		BF5744EC32411511EEC9A8EA /* CrestHotspotWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246D749F032E4B544A981F36 /* CrestHotspotWindow.swift */; };
 		BFEFCF2E94C3463A9C8384FF /* CoworkWorkspaceFileAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3935A6C2B4AF07A0B7D876EF /* CoworkWorkspaceFileAccess.swift */; };
@@ -321,6 +361,8 @@
 		C52BA5E64EC8E298187296A3 /* PrismGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B17A27AB5025765FA294AA /* PrismGlass.swift */; };
 		C53461352565D0209BB07111 /* MenubarPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85472F3F10D869AD61909F86 /* MenubarPopover.swift */; };
 		C57ABBDFE1659DD06E9FDC38 /* KeepOSStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 915D2F088B6C17185D6E26CD /* KeepOSStoreTests.swift */; };
+		C653300AB399443E92E03C70 /* ForgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC3D45A0AA9F6E56D7CFA187 /* ForgeTests.swift */; };
+		C777F383AA58B20568A3760E /* ForgeState+Auteur.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69E2D896847D418C8CF0AC65 /* ForgeState+Auteur.swift */; };
 		C7B318DCAF6A3BAE5A8DF646 /* NEFilterConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E1EACEB9DB6850810E488F /* NEFilterConfigurator.swift */; };
 		C7DF04AB85C7D265CB15776A /* CoworkVoiceDictationButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70452A6FD491C7F5E8A0432 /* CoworkVoiceDictationButton.swift */; };
 		C87DEA7AC8AC190AD7D28D3B /* CoworkMLXBridgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADA2E837DE9F16A10526B42 /* CoworkMLXBridgeError.swift */; };
@@ -337,6 +379,7 @@
 		CD0BC9B0D18EC2BA1FA6399F /* CoworkChannelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24448559F441C6EB2B48ECF /* CoworkChannelModels.swift */; };
 		D1475738A08806A5EB4459F0 /* ProcessExecutableLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 042F3281B000E4BA772BB39A /* ProcessExecutableLookup.swift */; };
 		D14E81EEED8C5B5BFBFE95BA /* WindowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B66312B5239D8CD97CA4BB6A /* WindowManager.swift */; };
+		D1B7CB81458300A36559C359 /* ForgeAuteur.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFE0AD7439E323FA621CC638 /* ForgeAuteur.swift */; };
 		D210D75F61351E26D4CE7A22 /* KeepHelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB81AEDCC107442F75C82B8 /* KeepHelpCatalog.swift */; };
 		D29D1FF6DD822FCE16E5D77D /* CoworkMLXKleeHuggingFaceAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F10847F0BF32E48C0B27BA /* CoworkMLXKleeHuggingFaceAPI.swift */; };
 		D31B06CCC58125CBED630649 /* CitadelNavSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0EC1DE79B1CC32D44AE54F1 /* CitadelNavSection.swift */; };
@@ -344,6 +387,7 @@
 		D3533CDC3E37184C6E4519C7 /* MenubarOcclusion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45FD33135F11A6602495358A /* MenubarOcclusion.swift */; };
 		D3F4353798A6476F4C7E7986 /* CitadelVersionCompareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CF38AF6D056A6E1E94AA722 /* CitadelVersionCompareTests.swift */; };
 		D465C2FC812503E2FFE6F37F /* FortressToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14EC3AD4417B7A577F810F8 /* FortressToolbar.swift */; };
+		D4BBED1DC55454EAD82762DC /* KeepOSVerticals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0304D163238ED049A00C81C6 /* KeepOSVerticals.swift */; };
 		D53CDA7503F262834BF1163A /* CoworkMLXKleeHuggingFaceAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F10847F0BF32E48C0B27BA /* CoworkMLXKleeHuggingFaceAPI.swift */; };
 		D5FF85DA0871ED26BEA7615A /* CitadelMainWindowPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9059B6343612B4504A88AFC /* CitadelMainWindowPresenter.swift */; };
 		D67A9FB710FF435F225F045B /* FirewallTelemetryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B7D6B07142856C387BA4D7 /* FirewallTelemetryModels.swift */; };
@@ -353,14 +397,17 @@
 		D7159F71CF0B525B497BD741 /* IPGeo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353AC80D2E664B00477E8F38 /* IPGeo.swift */; };
 		D788FCF100550AE05F9B992E /* CoworkChannelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24448559F441C6EB2B48ECF /* CoworkChannelModels.swift */; };
 		D83D8389899954DE04221E52 /* FirewallRuleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F07EC59031AA1E145DF2140 /* FirewallRuleModels.swift */; };
+		D8A2EDC67CAA6B487CC54B66 /* ForgeAuteurView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FB57BA13AAF85677D3D4A9 /* ForgeAuteurView.swift */; };
 		D8A6B5D83A2F9C3E604983AB /* CoworkMLXModelDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC9BFCF0829390F726E5BD9 /* CoworkMLXModelDownloader.swift */; };
 		D9A4D39768244529F46D6D78 /* SharedDNSNameBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9D404DFA0F575F13E1C725 /* SharedDNSNameBridge.swift */; };
 		DA0A90EC16C73D3978C85E2B /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 9DDB7B3922CA8097848FFDEB /* MLXLMCommon */; };
+		DA505653ED3596FFDE6B7005 /* ForgeLogging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2852DE3E24C947F9C859FA0C /* ForgeLogging.swift */; };
 		DA5D1F2CCD466E385DB89781 /* FortressModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF3C5B8626576CD114874CA1 /* FortressModels.swift */; };
 		DA797AD7C23A049304CE1C04 /* SharedRuleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B45BC43CCD6701D5BB72DF /* SharedRuleBridge.swift */; };
 		DAC57ADD4E086C992AC23980 /* ProcessSigningIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D9ACD9709A887399293B8A /* ProcessSigningIdentity.swift */; };
 		DB3AE84655DD331A022A34F4 /* CitadelAgentProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CCB1F084F7942EB9C179D43 /* CitadelAgentProcess.swift */; };
 		DB97175A3BA4AA35BE4D879A /* CoworkBYOKTokenLimitsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24FAC7C9D7990BB97272EC61 /* CoworkBYOKTokenLimitsStore.swift */; };
+		DC299DD06FB07A2E7BCC7F5D /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = A2AC8AE3565F0BD0E85D1EC7 /* Tokenizers */; };
 		DCE179D279393D5DE894DF42 /* CoworkJSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ED277960917B610C9912C3B /* CoworkJSONValue.swift */; };
 		DEA84A5E83DFA33B4D17AF79 /* PrismActionChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AEA6550D93DE3F50FC8542A /* PrismActionChip.swift */; };
 		DFB88B851714BC93857CC4C4 /* SharedAskPolicyBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C59AFA7CD99AD08574D1425 /* SharedAskPolicyBridge.swift */; };
@@ -374,6 +421,7 @@
 		E56F1F131C0C6E27367C9158 /* CoworkMcpBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9E9172E87E347AECB88640 /* CoworkMcpBootstrap.swift */; };
 		E57A07E428CD57F7DF32D472 /* CoworkExtendedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F285260EE552F866CACA0AE9 /* CoworkExtendedModels.swift */; };
 		E62D7789014211B10F548A42 /* CoworkCoreClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44889A24AF5507D9392A6A5B /* CoworkCoreClient.swift */; };
+		E6890EC0C1E5A4296A2B5436 /* ForgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB3A73DADA7EFAE81855A078 /* ForgeError.swift */; };
 		E6C191013D49091B336A3589 /* PrismClickable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79BF7049D20AD98FBCDB89A7 /* PrismClickable.swift */; };
 		E6DB987E9DF2FD58D319DEC5 /* NetworkFlowMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7200C4A57F8422EF8036066E /* NetworkFlowMapView.swift */; };
 		E6F8E0E5559D8AC52589C517 /* CoworkMLXModelDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC9BFCF0829390F726E5BD9 /* CoworkMLXModelDownloader.swift */; };
@@ -385,6 +433,7 @@
 		E9FB703C579CB029B703EDC4 /* KeepOSPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488A1A25D6FF2D6D5C037367 /* KeepOSPolicy.swift */; };
 		EA37F32A46D312F7A4A49B58 /* CoworkOllamaChatStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054F5CD7EB5999E6802F61B5 /* CoworkOllamaChatStream.swift */; };
 		EB80C424AE60EE23DA85AF0B /* CoworkCoreClient+Extended.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A0C4DD17827DC02E51693C /* CoworkCoreClient+Extended.swift */; };
+		EC127D8E2D90544C7072F8E4 /* ForgeRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44E2C08DE21AD8BB4E7A0981 /* ForgeRuntime.swift */; };
 		ED2A04EE7BF134C623441C1C /* CoworkTeamModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706BF07572715E32939050F1 /* CoworkTeamModels.swift */; };
 		ED75291F6B12323B71150A41 /* CitadelIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587EA300420CBACB356759C4 /* CitadelIdentifiers.swift */; };
 		ED90134E431531B42A78B526 /* CoworkMLXHubFilewiseDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AD96840D6D03EA87DB9DFB /* CoworkMLXHubFilewiseDownloader.swift */; };
@@ -402,19 +451,24 @@
 		F2ADA24AC423532E8C8BBB3E /* FilterDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0395BE4F43F4F6256BE8A8 /* FilterDataProvider.swift */; };
 		F31396B1C46796A5512AF10D /* CoworkState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C2DA53AFCD34954383DE7B /* CoworkState.swift */; };
 		F33AF8EF7D37A8A77D3D071E /* KeepOSProjectContextBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9CEAFEADBBE6DFAE836A95 /* KeepOSProjectContextBar.swift */; };
+		F36520BCC2358AB98AA0B3DA /* Hub in Frameworks */ = {isa = PBXBuildFile; productRef = EEB56B9A73732283BA4136E2 /* Hub */; };
 		F3C5EC7A400CC1A7C8E7E503 /* CoworkOllamaModelsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0DC43DB71A35A42421C364 /* CoworkOllamaModelsAPI.swift */; };
 		F45D0391593BE3BCF09C43A7 /* BlocklistFeedParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 226187EBB86CCB943BD96459 /* BlocklistFeedParser.swift */; };
 		F47899223CE49B75E42A39E2 /* MapLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4D761A90E87B841DD0052F0 /* MapLabels.swift */; };
 		F6084CF8872696B23E6F2970 /* CoworkCoreClient+WebUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72449E36D2CF598F89EB2A6F /* CoworkCoreClient+WebUI.swift */; };
 		F6288BE4BB83D150BF7B9034 /* CoworkCloudProviderDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901D166A408173B596E6FE8B /* CoworkCloudProviderDiscovery.swift */; };
 		F6FE24FEE7EE5C982E7B7876 /* FirewallRuleEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 804F248D7A222DE61E9F4747 /* FirewallRuleEvaluator.swift */; };
+		F796CD2360120A22D62C6D31 /* ForgeRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 599E83EA89DA2B14928D6ACE /* ForgeRootView.swift */; };
 		F7CAA527777F4748016D4628 /* AppGroupJSONStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 579513832EA67D478D2E2F5B /* AppGroupJSONStore.swift */; };
 		F7DE7E38D4E006B3EA06F107 /* CoworkMLXKleeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6D943726CB8163B7F0DB8F /* CoworkMLXKleeTypes.swift */; };
+		F8548DED5BB3180506FD570E /* ForgeStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9268F4B59D359CE8BB0EB69 /* ForgeStudioView.swift */; };
 		F8DA71275051CCCF56067FFE /* CoworkWaitingWaveform.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1BEEBDC2B73C4B37DED676 /* CoworkWaitingWaveform.swift */; };
 		F9D796FF95ECDC9E7008B358 /* FortressInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5620ADEF98C47ECA7EDA3FD2 /* FortressInspector.swift */; };
+		F9E80BACD56583F8DE24C19D /* CoworkHuggingFaceToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C1E3124E99C527AF1A0A320 /* CoworkHuggingFaceToken.swift */; };
 		FB0D866F0BB7CEDBC5D0975B /* CitadelDeskCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DFCA12DAE4066AB879C16F7 /* CitadelDeskCompanion.swift */; };
 		FB7440D748E7F74B8DA44E98 /* TrafficTelemetryHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EDE26D2312F0625C46FBEDE /* TrafficTelemetryHub.swift */; };
 		FC68DA88BB812DC018934124 /* CoworkMLXKleeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6D943726CB8163B7F0DB8F /* CoworkMLXKleeTypes.swift */; };
+		FE963B5AB6278A4A68E5C677 /* ForgeLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AC4A280990A9EB45F33881 /* ForgeLocale.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -446,6 +500,7 @@
 		017E042F32C5FB81A3D5B8FB /* NetExt.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NetExt.entitlements; sourceTree = "<group>"; };
 		01CF310A5193451C7D6CEAB5 /* CoworkUserFacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkUserFacing.swift; sourceTree = "<group>"; };
 		02BC4AE2B3EF1F626579B2E4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0304D163238ED049A00C81C6 /* KeepOSVerticals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSVerticals.swift; sourceTree = "<group>"; };
 		0360960CF02471B232E1325A /* CoworkStreamDeltaCoalescer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkStreamDeltaCoalescer.swift; sourceTree = "<group>"; };
 		0373BAF3AF540CAA348114B2 /* FirewallEnums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallEnums.swift; sourceTree = "<group>"; };
 		042F3281B000E4BA772BB39A /* ProcessExecutableLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessExecutableLookup.swift; sourceTree = "<group>"; };
@@ -474,24 +529,30 @@
 		1657408F2FA0A01F0FBFE69C /* CountryCentroids.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryCentroids.swift; sourceTree = "<group>"; };
 		16658944C5CDA9A07B528F4B /* CoworkChatComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkChatComposer.swift; sourceTree = "<group>"; };
 		1772C58DD4922B7468AEC15B /* HelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperProtocol.swift; sourceTree = "<group>"; };
+		1801ED8870D483F3ABA8470E /* ForgeModelPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeModelPicker.swift; sourceTree = "<group>"; };
 		19414C44C2266D8AE5024C96 /* Citadel.debug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Citadel.debug.entitlements; sourceTree = "<group>"; };
 		1978A1A0ED90953D0DD3BA73 /* CoworkWorkspaceSpotlightSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkWorkspaceSpotlightSearch.swift; sourceTree = "<group>"; };
 		19F10847F0BF32E48C0B27BA /* CoworkMLXKleeHuggingFaceAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXKleeHuggingFaceAPI.swift; sourceTree = "<group>"; };
 		1B4F6FA4C0D898EB765EA278 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		1C9E9172E87E347AECB88640 /* CoworkMcpBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMcpBootstrap.swift; sourceTree = "<group>"; };
+		1E85F60CC7AC473DC6874E48 /* KeepOSWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSWorkspace.swift; sourceTree = "<group>"; };
 		1F238E33B360B2C6C8AFD6B0 /* HelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperClient.swift; sourceTree = "<group>"; };
 		1FCA7CA591CB0CDB9732FB23 /* FlowIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowIndex.swift; sourceTree = "<group>"; };
 		21FF46BDB488592CD4243F71 /* FortressShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressShellView.swift; sourceTree = "<group>"; };
 		22532F4F24543064C7989DFF /* CoworkCoreClient+Teams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoworkCoreClient+Teams.swift"; sourceTree = "<group>"; };
 		226187EBB86CCB943BD96459 /* BlocklistFeedParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlocklistFeedParser.swift; sourceTree = "<group>"; };
+		2340321A02786BB549C35B28 /* ForgeEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeEditing.swift; sourceTree = "<group>"; };
 		246D749F032E4B544A981F36 /* CrestHotspotWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrestHotspotWindow.swift; sourceTree = "<group>"; };
 		24FAC7C9D7990BB97272EC61 /* CoworkBYOKTokenLimitsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkBYOKTokenLimitsStore.swift; sourceTree = "<group>"; };
 		265498CD7FD368794A4A8A3C /* SuspectEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuspectEngine.swift; sourceTree = "<group>"; };
 		26DE3C64AF48F2C922133CA0 /* GeodesicMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeodesicMath.swift; sourceTree = "<group>"; };
 		281DFF991D8B8F7D3860F704 /* KeepOSModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSModels.swift; sourceTree = "<group>"; };
+		2852DE3E24C947F9C859FA0C /* ForgeLogging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeLogging.swift; sourceTree = "<group>"; };
 		29327834C1BA58E8E4B78759 /* CoworkCoreClient+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoworkCoreClient+Providers.swift"; sourceTree = "<group>"; };
+		29A64B4E76A37B5D9DF7C6D3 /* ForgeMLXServeProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMLXServeProviders.swift; sourceTree = "<group>"; };
 		2AB1AFE04637A38144BD6EFB /* CoworkCloudModelsManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkCloudModelsManagerView.swift; sourceTree = "<group>"; };
 		2B9CEAFEADBBE6DFAE836A95 /* KeepOSProjectContextBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSProjectContextBar.swift; sourceTree = "<group>"; };
+		2C1E3124E99C527AF1A0A320 /* CoworkHuggingFaceToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkHuggingFaceToken.swift; sourceTree = "<group>"; };
 		2CDB1B118C29A0DA198A1456 /* ProcessFamilyRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessFamilyRow.swift; sourceTree = "<group>"; };
 		2CF38AF6D056A6E1E94AA722 /* CitadelVersionCompareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelVersionCompareTests.swift; sourceTree = "<group>"; };
 		2E6F8EBCDEEC67FABFBAEDF3 /* CoworkUsageChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkUsageChip.swift; sourceTree = "<group>"; };
@@ -517,26 +578,36 @@
 		39B2020FFE8FEDA21C01C8CC /* CoworkCloudModelCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkCloudModelCatalog.swift; sourceTree = "<group>"; };
 		3DDC31ACB5638998D553C2D0 /* CoworkState+Teams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoworkState+Teams.swift"; sourceTree = "<group>"; };
 		3F7382ADE1FCA76225B4EB69 /* CoworkTeamsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkTeamsView.swift; sourceTree = "<group>"; };
+		3FB83C00A68C6D7A02A1BD47 /* ForgePersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgePersistence.swift; sourceTree = "<group>"; };
+		4099C3597B490C83E44FBD4B /* ForgePromptEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgePromptEditor.swift; sourceTree = "<group>"; };
+		4119FEA0E38E637F803EA70D /* AgentFactoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentFactoryView.swift; sourceTree = "<group>"; };
 		4207CDBBE0355B5449F9B091 /* SQLiteHandle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteHandle.swift; sourceTree = "<group>"; };
 		427532C69326A966C829D4D5 /* make_icon.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = make_icon.sh; sourceTree = "<group>"; };
 		42BC7048FBEB9FB3A743DB6A /* CoworkSkillsPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkSkillsPicker.swift; sourceTree = "<group>"; };
 		4373889ED5CB211A183DF2A3 /* load-signing-env.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "load-signing-env.sh"; sourceTree = "<group>"; };
 		43E50AECAAAD2ACCD93A17E5 /* template.applescript */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.applescript; path = template.applescript; sourceTree = "<group>"; };
+		4449B4D88CDFD2532CFBB381 /* KeepOSEnsemble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSEnsemble.swift; sourceTree = "<group>"; };
 		44559B730DC17428E4B0C653 /* CoworkMarkdownProseNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMarkdownProseNormalizer.swift; sourceTree = "<group>"; };
 		44889A24AF5507D9392A6A5B /* CoworkCoreClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkCoreClient.swift; sourceTree = "<group>"; };
+		44E2C08DE21AD8BB4E7A0981 /* ForgeRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeRuntime.swift; sourceTree = "<group>"; };
 		45FD33135F11A6602495358A /* MenubarOcclusion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenubarOcclusion.swift; sourceTree = "<group>"; };
 		466B9F3E1F7A745704D603B0 /* CoworkGFMTableMarkdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkGFMTableMarkdown.swift; sourceTree = "<group>"; };
 		4807652BE7B89B477C6C2A3B /* RuleStoreSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleStoreSchema.swift; sourceTree = "<group>"; };
 		488A1A25D6FF2D6D5C037367 /* KeepOSPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSPolicy.swift; sourceTree = "<group>"; };
 		48C2DA53AFCD34954383DE7B /* CoworkState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkState.swift; sourceTree = "<group>"; };
+		49193CAB724FD326F88527B8 /* KeepOSControlRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSControlRoomView.swift; sourceTree = "<group>"; };
 		4A54052E00DC43B70280A282 /* CrestController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrestController.swift; sourceTree = "<group>"; };
 		4B20DC7B4D57665F6168CFC2 /* FortressNavTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressNavTree.swift; sourceTree = "<group>"; };
 		4C7DF71759FFA58757850BC7 /* InteractiveFlowArbiter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractiveFlowArbiter.swift; sourceTree = "<group>"; };
+		4CED436BAA4DE38572A2583C /* ForgeProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeProviders.swift; sourceTree = "<group>"; };
 		4E1FAD2A374D7AFBE1E70004 /* KeepHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepHelpView.swift; sourceTree = "<group>"; };
 		4E6B29F4C50A05218A59FC60 /* LoginItemHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemHelper.swift; sourceTree = "<group>"; };
 		4F19F1BD8E4430D99D3C5CEC /* .this-is-the-create-dmg-repo */ = {isa = PBXFileReference; path = ".this-is-the-create-dmg-repo"; sourceTree = "<group>"; };
 		512A1AF3C12A1F34F0C493A6 /* BreadcrumbBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreadcrumbBar.swift; sourceTree = "<group>"; };
 		513292C48EC66D1AFE6711D9 /* CoworkProcVerbalPDFGlue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkProcVerbalPDFGlue.swift; sourceTree = "<group>"; };
+		51AC4A280990A9EB45F33881 /* ForgeLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeLocale.swift; sourceTree = "<group>"; };
+		5382306D70CB6C830E4B9740 /* ForgeModelInstallation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeModelInstallation.swift; sourceTree = "<group>"; };
+		538C18B96E8296F0647DDA2A /* ForgeState+Generation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ForgeState+Generation.swift"; sourceTree = "<group>"; };
 		53A8E1D89507C585FE594DA1 /* CoworkComposerSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkComposerSuggestions.swift; sourceTree = "<group>"; };
 		53BB58A6709117310E15C9B4 /* CitadelUpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelUpdateController.swift; sourceTree = "<group>"; };
 		54E88F116A51D0763FA3D188 /* IPCConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPCConnection.swift; sourceTree = "<group>"; };
@@ -548,24 +619,30 @@
 		579513832EA67D478D2E2F5B /* AppGroupJSONStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupJSONStore.swift; sourceTree = "<group>"; };
 		587EA300420CBACB356759C4 /* CitadelIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelIdentifiers.swift; sourceTree = "<group>"; };
 		598C4D615F1305C667645B73 /* make_dmg.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = make_dmg.sh; sourceTree = "<group>"; };
+		599E83EA89DA2B14928D6ACE /* ForgeRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeRootView.swift; sourceTree = "<group>"; };
 		5BC675AF66EACF74F47CFA6B /* PFCommandExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PFCommandExecutor.swift; sourceTree = "<group>"; };
 		5C1D7D13ABE52FE0022505FF /* ProcessGrouper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessGrouper.swift; sourceTree = "<group>"; };
 		5C68A54D7C5A79C4C9915D1C /* CoworkQuickLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkQuickLook.swift; sourceTree = "<group>"; };
 		5CCB1F084F7942EB9C179D43 /* CitadelAgentProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelAgentProcess.swift; sourceTree = "<group>"; };
 		5D45703B3C318BBD346E07B2 /* CoworkAttachmentBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkAttachmentBar.swift; sourceTree = "<group>"; };
+		5D4D1A0C6DC864F1FE4F58EA /* AutonomousRunInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutonomousRunInspector.swift; sourceTree = "<group>"; };
 		5F2E872C024E8A9F6C5EE180 /* prepare-coworkcore.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "prepare-coworkcore.sh"; sourceTree = "<group>"; };
 		5F81D074327352C74AE3D2E6 /* SystemExtensionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemExtensionManager.swift; sourceTree = "<group>"; };
+		6202C1CBF7A45508711E17BE /* KeepOSDoctor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSDoctor.swift; sourceTree = "<group>"; };
 		63ABDCC4F1951CAA168AC3F9 /* CoworkPromptCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkPromptCard.swift; sourceTree = "<group>"; };
 		642FDE8495C68F7738C24524 /* EarthMapTexture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthMapTexture.swift; sourceTree = "<group>"; };
 		66460B07E1FF291A717075E9 /* ProcessIdentityResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessIdentityResolver.swift; sourceTree = "<group>"; };
 		66D6ADB84484D6862DFF9168 /* CoworkAssistantsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkAssistantsView.swift; sourceTree = "<group>"; };
 		67737BD31DFB20813911000C /* WorkflowStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkflowStudioView.swift; sourceTree = "<group>"; };
 		699DC2C944897DDEB63366C6 /* CitadelShellNavBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelShellNavBar.swift; sourceTree = "<group>"; };
+		69E2D896847D418C8CF0AC65 /* ForgeState+Auteur.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ForgeState+Auteur.swift"; sourceTree = "<group>"; };
 		6A280FC3B93695BE494D2B96 /* CoworkConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkConversationView.swift; sourceTree = "<group>"; };
 		6BB87084D57C73E5BAA8EF84 /* README.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = README.txt; sourceTree = "<group>"; };
 		6D540CC892AC5A8E1B33BCE8 /* CoworkModelToolSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkModelToolSupport.swift; sourceTree = "<group>"; };
+		6DA757D059EA64AEC8235F26 /* ForgeModelRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeModelRegistry.swift; sourceTree = "<group>"; };
 		6DB81AEDCC107442F75C82B8 /* KeepHelpCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepHelpCatalog.swift; sourceTree = "<group>"; };
 		6E0DC43DB71A35A42421C364 /* CoworkOllamaModelsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkOllamaModelsAPI.swift; sourceTree = "<group>"; };
+		6E703EF152BC6B422763B539 /* ForgeMLXServeRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMLXServeRuntime.swift; sourceTree = "<group>"; };
 		6EDFE504CCDFB0B6CE5CDCB6 /* MetricSparkline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricSparkline.swift; sourceTree = "<group>"; };
 		6F07EC59031AA1E145DF2140 /* FirewallRuleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallRuleModels.swift; sourceTree = "<group>"; };
 		6F9D404DFA0F575F13E1C725 /* SharedDNSNameBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDNSNameBridge.swift; sourceTree = "<group>"; };
@@ -580,6 +657,7 @@
 		74CD1DD1257D4AC8488DE80F /* CoworkState+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoworkState+Providers.swift"; sourceTree = "<group>"; };
 		74CEF5D96C930D078ABDC920 /* CoworkHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkHomeView.swift; sourceTree = "<group>"; };
 		74FC6F01B3CED75A6E204011 /* signing.local.env.example */ = {isa = PBXFileReference; path = signing.local.env.example; sourceTree = "<group>"; };
+		75F24FC829797D97B84D54B4 /* ForgeSharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeSharedViews.swift; sourceTree = "<group>"; };
 		76556F004C6F0E585D7BBB0B /* CoworkOfficeOpenXMLExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkOfficeOpenXMLExtractor.swift; sourceTree = "<group>"; };
 		771F0B14EF0F8F5FDB0D4AF4 /* CoworkConfirmationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkConfirmationSheet.swift; sourceTree = "<group>"; };
 		7840D54E5D5EAB5223110959 /* CoworkShellMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkShellMode.swift; sourceTree = "<group>"; };
@@ -612,9 +690,11 @@
 		933A282AC2F9024133F252A4 /* CoworkCoreClient+Channels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoworkCoreClient+Channels.swift"; sourceTree = "<group>"; };
 		95B39B19C600B9CD2B2BD9A2 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		95F60A1B9B06724ACB80DDE7 /* NetMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetMonitor.swift; sourceTree = "<group>"; };
+		994B48B01F683A8EFCD0A476 /* KeepOSProfileChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSProfileChip.swift; sourceTree = "<group>"; };
 		99B986293DB032C04CE97F55 /* CoworkModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkModels.swift; sourceTree = "<group>"; };
 		9AEA6550D93DE3F50FC8542A /* PrismActionChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrismActionChip.swift; sourceTree = "<group>"; };
 		9B454C5974EB1FC1B76DDDE0 /* SocketInventorySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocketInventorySource.swift; sourceTree = "<group>"; };
+		9BD615C553CDE25C150DEDFA /* ForgeMLXPythonRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMLXPythonRuntime.swift; sourceTree = "<group>"; };
 		9C59AFA7CD99AD08574D1425 /* SharedAskPolicyBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedAskPolicyBridge.swift; sourceTree = "<group>"; };
 		9C619261BB2CE34B4F490946 /* HelperClientHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperClientHub.swift; sourceTree = "<group>"; };
 		9C6D943726CB8163B7F0DB8F /* CoworkMLXKleeTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXKleeTypes.swift; sourceTree = "<group>"; };
@@ -626,11 +706,13 @@
 		A2512ABE367C5BBD353FD9FB /* CoworkModelBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkModelBadge.swift; sourceTree = "<group>"; };
 		A37C8A83378A4AC3A0A8A6B9 /* Helper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Helper.entitlements; sourceTree = "<group>"; };
 		A4D761A90E87B841DD0052F0 /* MapLabels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLabels.swift; sourceTree = "<group>"; };
+		A54417B77DF8237FAF9DF769 /* ForgeHelpCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeHelpCatalog.swift; sourceTree = "<group>"; };
 		A616BF76FD2DB72E2CA08B23 /* CrestTrafficSparkline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrestTrafficSparkline.swift; sourceTree = "<group>"; };
 		A640837F3318CB7CB20AAC6D /* CitadelGitHubReleaseChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelGitHubReleaseChecker.swift; sourceTree = "<group>"; };
 		A7283FD3E2CBDB76E0445A9C /* BlocklistManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlocklistManager.swift; sourceTree = "<group>"; };
 		A755D08659A5D785CCEDF095 /* sign_and_notarize.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = sign_and_notarize.sh; sourceTree = "<group>"; };
 		A9059B6343612B4504A88AFC /* CitadelMainWindowPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelMainWindowPresenter.swift; sourceTree = "<group>"; };
+		A9440C6B8DAAEFDF9993726F /* VideoDirectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoDirectorView.swift; sourceTree = "<group>"; };
 		A9A0C4DD17827DC02E51693C /* CoworkCoreClient+Extended.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CoworkCoreClient+Extended.swift"; sourceTree = "<group>"; };
 		A9A261BF21FB150617B7FBE4 /* KeepOSTaskModelPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSTaskModelPicker.swift; sourceTree = "<group>"; };
 		AB0C691E3B20BA516FEBE227 /* ConnectionAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionAlert.swift; sourceTree = "<group>"; };
@@ -640,10 +722,13 @@
 		AF0A77E26F43CAA6F084C358 /* FortressFlowArcBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressFlowArcBuilder.swift; sourceTree = "<group>"; };
 		AF2F8013CB5409F92F936E1F /* GeoResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeoResolver.swift; sourceTree = "<group>"; };
 		B043B675565142799F6E5E5F /* CoworkMcpToolSchemaSanitizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMcpToolSchemaSanitizer.swift; sourceTree = "<group>"; };
+		B1FB57BA13AAF85677D3D4A9 /* ForgeAuteurView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeAuteurView.swift; sourceTree = "<group>"; };
 		B23D308461A151F1F159CC1F /* Citadel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citadel.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B28FDDFA6E47F532ADDFE731 /* KeepOSStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSStore.swift; sourceTree = "<group>"; };
+		B37CCB7C195A967BE3B574AD /* ForgeMuseTalkPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMuseTalkPipeline.swift; sourceTree = "<group>"; };
 		B3FE4DA9B24D6DF9E664AE51 /* CoworkConversationUsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkConversationUsageView.swift; sourceTree = "<group>"; };
 		B48BE1D2AA94A3DD8E46EC4F /* CoworkBYOKCostControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkBYOKCostControlView.swift; sourceTree = "<group>"; };
+		B4AEDBAF556BD4A28F467DD1 /* ForgeMLXImageProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMLXImageProvider.swift; sourceTree = "<group>"; };
 		B5015CB0FD5B60ED71F51D64 /* resign-launch-safe.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "resign-launch-safe.sh"; sourceTree = "<group>"; };
 		B5E4052640E4839EAB7EADEB /* CoworkAgentSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkAgentSettingsView.swift; sourceTree = "<group>"; };
 		B66312B5239D8CD97CA4BB6A /* WindowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManager.swift; sourceTree = "<group>"; };
@@ -652,11 +737,13 @@
 		B986DF972B26B170F8AEDD83 /* KeepOSVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSVerifier.swift; sourceTree = "<group>"; };
 		BB03DBB4238FECC7A1350E92 /* CoworkMarkdownFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMarkdownFormatting.swift; sourceTree = "<group>"; };
 		BC51BC9354508E3665A642AF /* CoworkProviderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkProviderSheet.swift; sourceTree = "<group>"; };
+		BE1FB22D3876E71C0FB7BEC0 /* ForgeMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMedia.swift; sourceTree = "<group>"; };
 		BE86872618BF3BCD2788FA24 /* CoworkSessionModelMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkSessionModelMenu.swift; sourceTree = "<group>"; };
 		C0EC1DE79B1CC32D44AE54F1 /* CitadelNavSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelNavSection.swift; sourceTree = "<group>"; };
 		C1B2B6DC7C22536E196AD551 /* CitadelVoiceScribe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelVoiceScribe.swift; sourceTree = "<group>"; };
 		C1EC165E69CFD50237F0A7E7 /* CoworkDocumentExcerptCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkDocumentExcerptCard.swift; sourceTree = "<group>"; };
 		C26E06CD937403670B049969 /* CitadelApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelApp.swift; sourceTree = "<group>"; };
+		C34BB1343F3AB85106570367 /* ResearchWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResearchWorkspaceView.swift; sourceTree = "<group>"; };
 		C3C4469F851F04BDEABC11A2 /* RemoteHostResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteHostResolver.swift; sourceTree = "<group>"; };
 		C3DBE589ED31DA4C8D179C9D /* MapViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapViewport.swift; sourceTree = "<group>"; };
 		C4D426A9461FFE316CDA759A /* CoworkMLXOpenAIServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXOpenAIServer.swift; sourceTree = "<group>"; };
@@ -669,14 +756,18 @@
 		C8C6B943625F562374F7767F /* MemoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryView.swift; sourceTree = "<group>"; };
 		C99E980E5289E0D671EB4B11 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CA1BEEBDC2B73C4B37DED676 /* CoworkWaitingWaveform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkWaitingWaveform.swift; sourceTree = "<group>"; };
+		CB2D0A8B983BD8F5FE5EB1A1 /* ForgeJobSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeJobSystem.swift; sourceTree = "<group>"; };
+		CBA33603445CBF4FCD73FB19 /* ForgeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeState.swift; sourceTree = "<group>"; };
 		CC1036DCCEAE0003AAADAEBD /* CoworkCloudDirectChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkCloudDirectChat.swift; sourceTree = "<group>"; };
 		CC82532478AFE30CD68A8215 /* DNSMessageCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSMessageCodec.swift; sourceTree = "<group>"; };
 		CCA5E893B5551FE3228FE343 /* CitadelMicrophoneRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelMicrophoneRecorder.swift; sourceTree = "<group>"; };
 		CCFF83A5F320A8F93A2BDDF6 /* PrismMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrismMotion.swift; sourceTree = "<group>"; };
 		CE2C3C6CDDA947380A18BE80 /* Launchd.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Launchd.plist; sourceTree = "<group>"; };
+		CE589E3716249B97802502FA /* ForgeTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeTime.swift; sourceTree = "<group>"; };
 		CF88044EE4B2A0E029C6ED76 /* FortressShellMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressShellMode.swift; sourceTree = "<group>"; };
 		CFC9BFCF0829390F726E5BD9 /* CoworkMLXModelDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXModelDownloader.swift; sourceTree = "<group>"; };
 		D111039C13E60C49DB7E86C2 /* CoworkModelPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkModelPicker.swift; sourceTree = "<group>"; };
+		D3EC2D10686F7EDB5FA1B2D4 /* ForgeMLXVideoProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeMLXVideoProvider.swift; sourceTree = "<group>"; };
 		D48358A81027E3CF28C4F53D /* CitadelShellRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelShellRouter.swift; sourceTree = "<group>"; };
 		D48B50BDDCA65F9D43F00F15 /* RuleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleStore.swift; sourceTree = "<group>"; };
 		D4B17A27AB5025765FA294AA /* PrismGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrismGlass.swift; sourceTree = "<group>"; };
@@ -688,14 +779,19 @@
 		DAC2E9E33AA7FB7AD7822623 /* FortressRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressRulesView.swift; sourceTree = "<group>"; };
 		DAC64FC406621DE1C5884FBE /* ThroughputSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThroughputSampler.swift; sourceTree = "<group>"; };
 		DB3CE7E977CAAED2E87AFE9B /* PFRuleTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PFRuleTranslator.swift; sourceTree = "<group>"; };
+		DC3D45A0AA9F6E56D7CFA187 /* ForgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeTests.swift; sourceTree = "<group>"; };
+		DD155D1587459A3747193664 /* ForgeShellMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeShellMode.swift; sourceTree = "<group>"; };
 		DD26081783E60E4657A54991 /* Info.plist.example */ = {isa = PBXFileReference; path = Info.plist.example; sourceTree = "<group>"; };
 		DE0C001908C705284449B3B5 /* CoworkMessageBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMessageBubble.swift; sourceTree = "<group>"; };
 		E0D47D27DC800100CA12122C /* CoworkRichPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkRichPreview.swift; sourceTree = "<group>"; };
+		E151190E8B38DB9CBA6C91E7 /* KeepOSProfiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSProfiles.swift; sourceTree = "<group>"; };
 		E24448559F441C6EB2B48ECF /* CoworkChannelModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkChannelModels.swift; sourceTree = "<group>"; };
+		E2D5651FDF8FA2D55D75B188 /* ForgeDomain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeDomain.swift; sourceTree = "<group>"; };
 		E3CDBF08F952EC361BFBAF9C /* FortressHelpCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressHelpCatalog.swift; sourceTree = "<group>"; };
 		E47EC96B685D8C69F1E9F0A2 /* package-direct.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "package-direct.sh"; sourceTree = "<group>"; };
 		E5D0A940DCAF4D4C15715459 /* CoworkDocumentTextExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkDocumentTextExtractor.swift; sourceTree = "<group>"; };
 		E6F612CF3ECAE3FFE2EE024B /* HelperXPCSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperXPCSession.swift; sourceTree = "<group>"; };
+		E70F1A7F36908DB54F92634C /* ForgeHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeHelpView.swift; sourceTree = "<group>"; };
 		E7B73370A86C7546296AD2F7 /* Citadel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Citadel.entitlements; sourceTree = "<group>"; };
 		E7C6ABB58733451F05203BE1 /* CoworkDirectChatStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkDirectChatStore.swift; sourceTree = "<group>"; };
 		E954542305CFD7DDD1312E54 /* FirewallRuleEvaluatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallRuleEvaluatorTests.swift; sourceTree = "<group>"; };
@@ -709,6 +805,7 @@
 		EF399E4D19B2D8223F2933C5 /* CoworkPreviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkPreviewPanel.swift; sourceTree = "<group>"; };
 		EF3C5B8626576CD114874CA1 /* FortressModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressModels.swift; sourceTree = "<group>"; };
 		EF895404BC13443EDD9F4720 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		EFE0AD7439E323FA621CC638 /* ForgeAuteur.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeAuteur.swift; sourceTree = "<group>"; };
 		F082A6EAFF43BD2FFA0A119A /* ScrollWheelZoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollWheelZoomView.swift; sourceTree = "<group>"; };
 		F17E944D389DBBD6CA789FC1 /* CoworkIndexableDocumentTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkIndexableDocumentTypes.swift; sourceTree = "<group>"; };
 		F285260EE552F866CACA0AE9 /* CoworkExtendedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkExtendedModels.swift; sourceTree = "<group>"; };
@@ -720,9 +817,12 @@
 		F73955EBA6B0BB9EC2ACC808 /* MenubarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenubarController.swift; sourceTree = "<group>"; };
 		F7CFD58598A0BE24CDD48810 /* CoworkMLXInstalledScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXInstalledScanner.swift; sourceTree = "<group>"; };
 		F925EF693943F62B7049BB5A /* CoworkRemoteAccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkRemoteAccessView.swift; sourceTree = "<group>"; };
+		F9268F4B59D359CE8BB0EB69 /* ForgeStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeStudioView.swift; sourceTree = "<group>"; };
 		F973EFBC18583869371C5720 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		FA47382B8E77C5B0C9186F59 /* CoworkWebSocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkWebSocketClient.swift; sourceTree = "<group>"; };
 		FADA2E837DE9F16A10526B42 /* CoworkMLXBridgeError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXBridgeError.swift; sourceTree = "<group>"; };
+		FB3A73DADA7EFAE81855A078 /* ForgeError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeError.swift; sourceTree = "<group>"; };
+		FB62F91FFAB87BAC59D8A34D /* KeepOSQualityGates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepOSQualityGates.swift; sourceTree = "<group>"; };
 		FBD7860E0FB8E2E6655DC202 /* CitadelLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelLocale.swift; sourceTree = "<group>"; };
 		FC3E574FF89DB9E5093934D2 /* MultilineChatComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultilineChatComposer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -737,8 +837,10 @@
 				C1C80343C665C44EAC024C17 /* MLXLLM in Frameworks */,
 				DA0A90EC16C73D3978C85E2B /* MLXLMCommon in Frameworks */,
 				C20EB1682F2711879EFE34E9 /* MLXHuggingFace in Frameworks */,
-				09090D5CF2F5D9975702AD25 /* HuggingFace in Frameworks */,
-				51C1619D37E92D0587F1653C /* Tokenizers in Frameworks */,
+				09090D5CF2F5D9975702AD25 /* StableDiffusion in Frameworks */,
+				51C1619D37E92D0587F1653C /* HuggingFace in Frameworks */,
+				DC299DD06FB07A2E7BCC7F5D /* Tokenizers in Frameworks */,
+				F36520BCC2358AB98AA0B3DA /* Hub in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -798,6 +900,28 @@
 			path = Fortress;
 			sourceTree = "<group>";
 		};
+		13FECC389F7428373EB9CF65 /* Downloads */ = {
+			isa = PBXGroup;
+			children = (
+				5382306D70CB6C830E4B9740 /* ForgeModelInstallation.swift */,
+			);
+			path = Downloads;
+			sourceTree = "<group>";
+		};
+		1598DBF4DAEE9C595C1B9CD4 /* Forge */ = {
+			isa = PBXGroup;
+			children = (
+				B1FB57BA13AAF85677D3D4A9 /* ForgeAuteurView.swift */,
+				E70F1A7F36908DB54F92634C /* ForgeHelpView.swift */,
+				1801ED8870D483F3ABA8470E /* ForgeModelPicker.swift */,
+				4099C3597B490C83E44FBD4B /* ForgePromptEditor.swift */,
+				599E83EA89DA2B14928D6ACE /* ForgeRootView.swift */,
+				75F24FC829797D97B84D54B4 /* ForgeSharedViews.swift */,
+				F9268F4B59D359CE8BB0EB69 /* ForgeStudioView.swift */,
+			);
+			path = Forge;
+			sourceTree = "<group>";
+		};
 		16A50022F6100F33257256E3 /* Textures */ = {
 			isa = PBXGroup;
 			children = (
@@ -842,11 +966,36 @@
 			path = Telemetry;
 			sourceTree = "<group>";
 		};
+		35596ECF444B7F07846BF5E1 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				6DA757D059EA64AEC8235F26 /* ForgeModelRegistry.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		3DC17DBB5D731A8406F053BB /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				3FB83C00A68C6D7A02A1BD47 /* ForgePersistence.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		3FDC1AA66BDB73F07090ABA6 /* Editing */ = {
+			isa = PBXGroup;
+			children = (
+				2340321A02786BB549C35B28 /* ForgeEditing.swift */,
+			);
+			path = Editing;
+			sourceTree = "<group>";
+		};
 		48AAEA3D81481464EC241F9E /* Sources */ = {
 			isa = PBXGroup;
 			children = (
 				C3D9BDEBF9670F12D51055CE /* CitadelDesign */,
 				DB91BBABA720C71729C72FCE /* CoworkMLX */,
+				F25A480A3CA23189840EC376 /* Forge */,
 				1163F97DDFF48CA22307FD7D /* Fortress */,
 				B2E7E398BADCD8ECBEDBE2CD /* GUI */,
 				AC0A2B1D58DD58EF19463B20 /* Helper */,
@@ -902,6 +1051,14 @@
 			path = UI;
 			sourceTree = "<group>";
 		};
+		57A69A2446DA5756E5E80465 /* Runtime */ = {
+			isa = PBXGroup;
+			children = (
+				44E2C08DE21AD8BB4E7A0981 /* ForgeRuntime.swift */,
+			);
+			path = Runtime;
+			sourceTree = "<group>";
+		};
 		605B36208C41F27D299974B7 /* Suspects */ = {
 			isa = PBXGroup;
 			children = (
@@ -917,6 +1074,7 @@
 				699DC2C944897DDEB63366C6 /* CitadelShellNavBar.swift */,
 				35A82BCCB8EBD38E90AECE00 /* ColorExtractor.swift */,
 				7840D54E5D5EAB5223110959 /* CoworkShellMode.swift */,
+				DD155D1587459A3747193664 /* ForgeShellMode.swift */,
 				CF88044EE4B2A0E029C6ED76 /* FortressShellMode.swift */,
 				36ECE38DDB25060AB42B7B4C /* LivingCanvas.swift */,
 				79BF7049D20AD98FBCDB89A7 /* PrismClickable.swift */,
@@ -930,6 +1088,7 @@
 		71C4E8F7F60AE214AC512D38 /* MLX */ = {
 			isa = PBXGroup;
 			children = (
+				2C1E3124E99C527AF1A0A320 /* CoworkHuggingFaceToken.swift */,
 				B80D06F30C4E59B1034B6C49 /* CoworkMLXHubCache.swift */,
 				78777323C8E6DBBB365E2568 /* CoworkMLXKleeFileDownloader.swift */,
 				19F10847F0BF32E48C0B27BA /* CoworkMLXKleeHuggingFaceAPI.swift */,
@@ -961,10 +1120,27 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		7C05050415E4C447FB1D62B9 /* Jobs */ = {
+			isa = PBXGroup;
+			children = (
+				CB2D0A8B983BD8F5FE5EB1A1 /* ForgeJobSystem.swift */,
+			);
+			path = Jobs;
+			sourceTree = "<group>";
+		};
+		82DDF08BD220B237D0D16137 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				E2D5651FDF8FA2D55D75B188 /* ForgeDomain.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
 		87D53A0878B66DFBA810C4E9 /* Views */ = {
 			isa = PBXGroup;
 			children = (
 				EB5023F31665AB2B1561B56E /* Cowork */,
+				1598DBF4DAEE9C595C1B9CD4 /* Forge */,
 				FB82676D6522AA2CDD9B8702 /* Fortress */,
 				B81F5CB74F05EFEFBADD1E55 /* KeepOS */,
 				7A111D7FEE81A78B8B6F7D7D /* CitadelShellView.swift */,
@@ -1022,6 +1198,20 @@
 				30C476090BDDD28E8C8CD6B7 /* Telemetry */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		9BE7AE2212D10795EB49C4FB /* Providers */ = {
+			isa = PBXGroup;
+			children = (
+				B4AEDBAF556BD4A28F467DD1 /* ForgeMLXImageProvider.swift */,
+				9BD615C553CDE25C150DEDFA /* ForgeMLXPythonRuntime.swift */,
+				29A64B4E76A37B5D9DF7C6D3 /* ForgeMLXServeProviders.swift */,
+				6E703EF152BC6B422763B539 /* ForgeMLXServeRuntime.swift */,
+				D3EC2D10686F7EDB5FA1B2D4 /* ForgeMLXVideoProvider.swift */,
+				B37CCB7C195A967BE3B574AD /* ForgeMuseTalkPipeline.swift */,
+				4CED436BAA4DE38572A2583C /* ForgeProviders.swift */,
+			);
+			path = Providers;
 			sourceTree = "<group>";
 		};
 		9FC06B2C666CEB1507864053 /* Markdown */ = {
@@ -1084,18 +1274,32 @@
 		B81F5CB74F05EFEFBADD1E55 /* KeepOS */ = {
 			isa = PBXGroup;
 			children = (
+				4119FEA0E38E637F803EA70D /* AgentFactoryView.swift */,
 				8F328F8112E08B6E1A484AF3 /* AnalyticsView.swift */,
+				5D4D1A0C6DC864F1FE4F58EA /* AutonomousRunInspector.swift */,
 				8874FD743AAA14CA97ECFF48 /* GoalsView.swift */,
 				089708632AB63490BF9B016B /* KeepOSCommandBar.swift */,
+				49193CAB724FD326F88527B8 /* KeepOSControlRoomView.swift */,
+				994B48B01F683A8EFCD0A476 /* KeepOSProfileChip.swift */,
 				2B9CEAFEADBBE6DFAE836A95 /* KeepOSProjectContextBar.swift */,
 				A9A261BF21FB150617B7FBE4 /* KeepOSTaskModelPicker.swift */,
 				C8C6B943625F562374F7767F /* MemoryView.swift */,
 				579148F44C27C29D533BD034 /* MissionControlView.swift */,
 				00F06CC36DEC3316F23E0A53 /* ProjectsView.swift */,
+				C34BB1343F3AB85106570367 /* ResearchWorkspaceView.swift */,
 				8821469936E02E2B36D462B0 /* TasksView.swift */,
+				A9440C6B8DAAEFDF9993726F /* VideoDirectorView.swift */,
 				67737BD31DFB20813911000C /* WorkflowStudioView.swift */,
 			);
 			path = KeepOS;
+			sourceTree = "<group>";
+		};
+		B8BA21DFE95155C2A0CFA784 /* Media */ = {
+			isa = PBXGroup;
+			children = (
+				BE1FB22D3876E71C0FB7BEC0 /* ForgeMedia.swift */,
+			);
+			path = Media;
 			sourceTree = "<group>";
 		};
 		C2A7D26A0C1A8D8828F58ACB /* Map */ = {
@@ -1224,6 +1428,8 @@
 				557A1DE0AEB8D3943A06931E /* CoworkWorkspaceDocumentMatcher.swift */,
 				3935A6C2B4AF07A0B7D876EF /* CoworkWorkspaceFileAccess.swift */,
 				1978A1A0ED90953D0DD3BA73 /* CoworkWorkspaceSpotlightSearch.swift */,
+				A54417B77DF8237FAF9DF769 /* ForgeHelpCatalog.swift */,
+				51AC4A280990A9EB45F33881 /* ForgeLocale.swift */,
 				E3CDBF08F952EC361BFBAF9C /* FortressHelpCatalog.swift */,
 				1772C58DD4922B7468AEC15B /* HelperProtocol.swift */,
 				54E88F116A51D0763FA3D188 /* IPCConnection.swift */,
@@ -1316,15 +1522,21 @@
 			isa = PBXGroup;
 			children = (
 				82D0BF9F0E1CEF73D1F83C9B /* KeepOSContextEngine.swift */,
+				6202C1CBF7A45508711E17BE /* KeepOSDoctor.swift */,
+				4449B4D88CDFD2532CFBB381 /* KeepOSEnsemble.swift */,
 				C89F3649D7F0FCFA4974DD70 /* KeepOSEventBus.swift */,
 				281DFF991D8B8F7D3860F704 /* KeepOSModels.swift */,
 				364A26F4F04547070C0AF8D3 /* KeepOSPlanner.swift */,
 				488A1A25D6FF2D6D5C037367 /* KeepOSPolicy.swift */,
+				E151190E8B38DB9CBA6C91E7 /* KeepOSProfiles.swift */,
+				FB62F91FFAB87BAC59D8A34D /* KeepOSQualityGates.swift */,
 				735AEB5107A409D26267F2FE /* KeepOSRouter.swift */,
 				B28FDDFA6E47F532ADDFE731 /* KeepOSStore.swift */,
 				D75C997EAA6FFD4AA73749C1 /* KeepOSStoreSchema.swift */,
 				B986DF972B26B170F8AEDD83 /* KeepOSVerifier.swift */,
+				0304D163238ED049A00C81C6 /* KeepOSVerticals.swift */,
 				A1799F1B1D75FBBC5272D5A9 /* KeepOSWorkflowEngine.swift */,
+				1E85F60CC7AC473DC6874E48 /* KeepOSWorkspace.swift */,
 			);
 			path = KeepOS;
 			sourceTree = "<group>";
@@ -1337,11 +1549,40 @@
 			path = support;
 			sourceTree = "<group>";
 		};
+		F25A480A3CA23189840EC376 /* Forge */ = {
+			isa = PBXGroup;
+			children = (
+				F33FFCA472721C1B8B1E8F39 /* Auteur */,
+				82DDF08BD220B237D0D16137 /* Domain */,
+				13FECC389F7428373EB9CF65 /* Downloads */,
+				3FDC1AA66BDB73F07090ABA6 /* Editing */,
+				7C05050415E4C447FB1D62B9 /* Jobs */,
+				B8BA21DFE95155C2A0CFA784 /* Media */,
+				35596ECF444B7F07846BF5E1 /* Models */,
+				3DC17DBB5D731A8406F053BB /* Persistence */,
+				9BE7AE2212D10795EB49C4FB /* Providers */,
+				57A69A2446DA5756E5E80465 /* Runtime */,
+				FB3A73DADA7EFAE81855A078 /* ForgeError.swift */,
+				2852DE3E24C947F9C859FA0C /* ForgeLogging.swift */,
+				CE589E3716249B97802502FA /* ForgeTime.swift */,
+			);
+			path = Forge;
+			sourceTree = "<group>";
+		};
+		F33FFCA472721C1B8B1E8F39 /* Auteur */ = {
+			isa = PBXGroup;
+			children = (
+				EFE0AD7439E323FA621CC638 /* ForgeAuteur.swift */,
+			);
+			path = Auteur;
+			sourceTree = "<group>";
+		};
 		F67E891947A7104F555AAEB2 /* CitadelFirewallTests */ = {
 			isa = PBXGroup;
 			children = (
 				2CF38AF6D056A6E1E94AA722 /* CitadelVersionCompareTests.swift */,
 				E954542305CFD7DDD1312E54 /* FirewallRuleEvaluatorTests.swift */,
+				DC3D45A0AA9F6E56D7CFA187 /* ForgeTests.swift */,
 				915D2F088B6C17185D6E26CD /* KeepOSStoreTests.swift */,
 			);
 			path = CitadelFirewallTests;
@@ -1365,6 +1606,9 @@
 				74CD1DD1257D4AC8488DE80F /* CoworkState+Providers.swift */,
 				3326F9481E65AF740AE7D269 /* CoworkState+Remote.swift */,
 				3DDC31ACB5638998D553C2D0 /* CoworkState+Teams.swift */,
+				CBA33603445CBF4FCD73FB19 /* ForgeState.swift */,
+				69E2D896847D418C8CF0AC65 /* ForgeState+Auteur.swift */,
+				538C18B96E8296F0647DDA2A /* ForgeState+Generation.swift */,
 				ADA9C87F7F0821E10782CDE2 /* KeepOSState.swift */,
 			);
 			path = ViewModels;
@@ -1414,8 +1658,10 @@
 				BAF085E47347B5803AB7DF9D /* MLXLLM */,
 				9DDB7B3922CA8097848FFDEB /* MLXLMCommon */,
 				F56C0A8AE38EE0E0D14F5CB3 /* MLXHuggingFace */,
+				346D5AB70A26560CBE12D61A /* StableDiffusion */,
 				4BEEB48DAFFF5A1C092C6D2A /* HuggingFace */,
 				A2AC8AE3565F0BD0E85D1EC7 /* Tokenizers */,
+				EEB56B9A73732283BA4136E2 /* Hub */,
 			);
 			productName = Citadel;
 			productReference = B23D308461A151F1F159CC1F /* Citadel.app */;
@@ -1491,6 +1737,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				7AC04FA9D4C2BE38486B8C29 /* XCRemoteSwiftPackageReference "mlx-swift" */,
+				C0D746102D1A788981494BE0 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */,
 				999309EA066995E5CCAE20D4 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
 				4F0254A72E205B5F942710BC /* XCRemoteSwiftPackageReference "swift-huggingface" */,
 				F0F0EE07D1A1F87D32E74620 /* XCRemoteSwiftPackageReference "swift-transformers" */,
@@ -1614,6 +1861,7 @@
 				5F1F6567D5DD49FCFA2B4670 /* CoworkDocumentTextExtractor.swift in Sources */,
 				559B54C89CC9957EF63CE3BB /* CoworkExtendedModels.swift in Sources */,
 				7B7A94B454166AD00EC9EDC2 /* CoworkGFMTableMarkdown.swift in Sources */,
+				65CA77E0E7D3536D0CA525BA /* CoworkHuggingFaceToken.swift in Sources */,
 				6EC732DCAADDCEAD8ECB85FB /* CoworkIndexableDocumentTypes.swift in Sources */,
 				B1549FB03619A01E5460CEAD /* CoworkJSONValue.swift in Sources */,
 				9C9FACF67B5B08F10A8D8281 /* CoworkMLXHubCache.swift in Sources */,
@@ -1650,6 +1898,8 @@
 				0E149D72876E02E73E1B6D3E /* FirewallRuleEvaluator.swift in Sources */,
 				9D8016A117618393791FD42E /* FirewallRuleModels.swift in Sources */,
 				D67A9FB710FF435F225F045B /* FirewallTelemetryModels.swift in Sources */,
+				780951A80CE83E243312BE59 /* ForgeHelpCatalog.swift in Sources */,
+				3BD9F26BA408764C8132C664 /* ForgeLocale.swift in Sources */,
 				4E27B141798A2E813EEE92D3 /* FortressHelpCatalog.swift in Sources */,
 				E13BCBD4136B2D2C4B568B7D /* HelperProtocol.swift in Sources */,
 				7293B116B248F97ABDB70F2F /* IPCConnection.swift in Sources */,
@@ -1677,9 +1927,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7CEDF069EA56EE32D7B6E69F /* AgentFactoryView.swift in Sources */,
 				BF347F55AB861DB13D5EB9FC /* AnalyticsView.swift in Sources */,
 				7F97E3B12B3C0BA06C9E2147 /* AppGroupJSONStore.swift in Sources */,
 				9CA750973E63E7FBD0528238 /* AppState.swift in Sources */,
+				9F2D523FEAF267E4DCC3A0E6 /* AutonomousRunInspector.swift in Sources */,
 				7EDBC5313B3C631B9E7E90BC /* BreadcrumbBar.swift in Sources */,
 				DB3AE84655DD331A022A34F4 /* CitadelAgentProcess.swift in Sources */,
 				0FBDB82F19C8C718971A71EB /* CitadelApp.swift in Sources */,
@@ -1732,6 +1984,7 @@
 				90C2D407BAA09C88E589269E /* CoworkExtendedModels.swift in Sources */,
 				513D4DC71DC9F9C6753B3061 /* CoworkGFMTableMarkdown.swift in Sources */,
 				AD05A47B79C5B538638E90A7 /* CoworkHomeView.swift in Sources */,
+				3ABABD7C88ABEB4936D8E35A /* CoworkHuggingFaceToken.swift in Sources */,
 				C2BC227D277315FB86936F4A /* CoworkIndexableDocumentTypes.swift in Sources */,
 				0F46F45B34082ABFB93F4D1F /* CoworkJSONValue.swift in Sources */,
 				545E3BE78DDA1991AEE3855B /* CoworkKeepActivityOverlay.swift in Sources */,
@@ -1817,6 +2070,38 @@
 				495F64FD58E7588D509B65D6 /* FlatFlowMapView.swift in Sources */,
 				2B8A4419335745BC9AA7D9F3 /* FlowArc.swift in Sources */,
 				A54FD79869EC128B89B2D6AE /* FlowIndex.swift in Sources */,
+				D1B7CB81458300A36559C359 /* ForgeAuteur.swift in Sources */,
+				D8A2EDC67CAA6B487CC54B66 /* ForgeAuteurView.swift in Sources */,
+				88BDC1D1C4083E8E0278B069 /* ForgeDomain.swift in Sources */,
+				9F4FD84974F448C2CF0CB327 /* ForgeEditing.swift in Sources */,
+				E6890EC0C1E5A4296A2B5436 /* ForgeError.swift in Sources */,
+				BE639564DD63109C2427BB26 /* ForgeHelpCatalog.swift in Sources */,
+				879EBF5328E0BD2BB38AE9CE /* ForgeHelpView.swift in Sources */,
+				95B9950FB62AFD6CF26AAEA6 /* ForgeJobSystem.swift in Sources */,
+				FE963B5AB6278A4A68E5C677 /* ForgeLocale.swift in Sources */,
+				DA505653ED3596FFDE6B7005 /* ForgeLogging.swift in Sources */,
+				672B09CB178ACA3CFE696FF2 /* ForgeMLXImageProvider.swift in Sources */,
+				822D49C0EC5A2518D395F8B9 /* ForgeMLXPythonRuntime.swift in Sources */,
+				499AB6141AF73A4C40E5E0B5 /* ForgeMLXServeProviders.swift in Sources */,
+				6B016DD8D73BEFFDB9338893 /* ForgeMLXServeRuntime.swift in Sources */,
+				B43C0C421AABD80E14C250A8 /* ForgeMLXVideoProvider.swift in Sources */,
+				3DC3ADD249AD2657001BA0E8 /* ForgeMedia.swift in Sources */,
+				1A8B1E2513AA1C90113E3381 /* ForgeModelInstallation.swift in Sources */,
+				131327CF72B1AFD424A70AF0 /* ForgeModelPicker.swift in Sources */,
+				29AB733BB33C52EF799A8C81 /* ForgeModelRegistry.swift in Sources */,
+				568EF0EC4428BDFF91358DBB /* ForgeMuseTalkPipeline.swift in Sources */,
+				2A573AC0CA00C2ACDCB61911 /* ForgePersistence.swift in Sources */,
+				AA583BD87CD075DD9F5D980C /* ForgePromptEditor.swift in Sources */,
+				1B022464B353A3641B52E0AE /* ForgeProviders.swift in Sources */,
+				F796CD2360120A22D62C6D31 /* ForgeRootView.swift in Sources */,
+				EC127D8E2D90544C7072F8E4 /* ForgeRuntime.swift in Sources */,
+				3EB5FE48BB00C44C5F6355C9 /* ForgeSharedViews.swift in Sources */,
+				A1999EE9F55CFAFAB45F273B /* ForgeShellMode.swift in Sources */,
+				C777F383AA58B20568A3760E /* ForgeState+Auteur.swift in Sources */,
+				3761363C23E20958391EF992 /* ForgeState+Generation.swift in Sources */,
+				ACBB0B77E78205F47A5DAC52 /* ForgeState.swift in Sources */,
+				F8548DED5BB3180506FD570E /* ForgeStudioView.swift in Sources */,
+				48FEF4AD3951AF3AD58FB8CB /* ForgeTime.swift in Sources */,
 				AA2A03C0131B8FD606A40E40 /* FortressDemoData.swift in Sources */,
 				6C948BD343F7D57C6075B3EB /* FortressFirewallBridge.swift in Sources */,
 				923E06780FBB22044B925669 /* FortressFlowArcBuilder.swift in Sources */,
@@ -1848,18 +2133,26 @@
 				2A7AC869CE9C0D382C1A394E /* KeepHelpView.swift in Sources */,
 				A10E869DEA38CBE3C59832BB /* KeepOSCommandBar.swift in Sources */,
 				ADD17B44ECA41BCA5980C029 /* KeepOSContextEngine.swift in Sources */,
+				2E35D1DE9739968E1BDC23CC /* KeepOSControlRoomView.swift in Sources */,
+				25AB27669117C04995828440 /* KeepOSDoctor.swift in Sources */,
+				69CA1D1EF0D52A66F6DB7E63 /* KeepOSEnsemble.swift in Sources */,
 				F1AFB462FCABB7141EEEF777 /* KeepOSEventBus.swift in Sources */,
 				B202767B033A59797E68C921 /* KeepOSModels.swift in Sources */,
 				24D6E4F7D080436BD1A72066 /* KeepOSPlanner.swift in Sources */,
 				E9FB703C579CB029B703EDC4 /* KeepOSPolicy.swift in Sources */,
+				2535C2EE336D641AB2486F2C /* KeepOSProfileChip.swift in Sources */,
+				8D8E34BAD181C7F320D15D64 /* KeepOSProfiles.swift in Sources */,
 				F33AF8EF7D37A8A77D3D071E /* KeepOSProjectContextBar.swift in Sources */,
+				6EF8E7FEF413E88402751A64 /* KeepOSQualityGates.swift in Sources */,
 				724E02FBEE2154E28FFED88B /* KeepOSRouter.swift in Sources */,
 				8BCFF320BA4F3017D1229A53 /* KeepOSState.swift in Sources */,
 				B9787AC438A85A7A324531CC /* KeepOSStore.swift in Sources */,
 				AD000C663C66912B75E588AF /* KeepOSStoreSchema.swift in Sources */,
 				4AE637F2D07541979C4BE650 /* KeepOSTaskModelPicker.swift in Sources */,
 				71BA557A49B23796F1ABB208 /* KeepOSVerifier.swift in Sources */,
+				D4BBED1DC55454EAD82762DC /* KeepOSVerticals.swift in Sources */,
 				13FFA2521DDE2A4F0FA3A852 /* KeepOSWorkflowEngine.swift in Sources */,
+				76A2FD47E629C63A1A786E16 /* KeepOSWorkspace.swift in Sources */,
 				2C628788DFDED2D8FC731A3E /* LivingCanvas.swift in Sources */,
 				6264B2CF707DB7CB546D005C /* Logger.swift in Sources */,
 				6CC22694445EC6857BE3C51B /* LoginItemHelper.swift in Sources */,
@@ -1891,6 +2184,7 @@
 				B982B88BE648FCCE774F9C43 /* ProcessSigningIdentity.swift in Sources */,
 				355F5AA35BA19CC77A7A0530 /* ProjectsView.swift in Sources */,
 				339025C9EF64CBB2DD84AA30 /* RemoteHostResolver.swift in Sources */,
+				4C3B31E7C5CCFA45919DB9AA /* ResearchWorkspaceView.swift in Sources */,
 				2020E4B8C0055EEAA9F40A54 /* RuleStore.swift in Sources */,
 				931CCCBCCF44CBA8BFF26316 /* RuleStoreRowMapping.swift in Sources */,
 				50D65DE02ECFFE400D6E4938 /* RuleStoreSchema.swift in Sources */,
@@ -1907,6 +2201,7 @@
 				1F2F9FE4F2014FDBA889B981 /* Theme.swift in Sources */,
 				8AD8C3645CBB86736ED8F8F5 /* ThroughputSampler.swift in Sources */,
 				FB7440D748E7F74B8DA44E98 /* TrafficTelemetryHub.swift in Sources */,
+				1F565313A5A4AD7FA4A41918 /* VideoDirectorView.swift in Sources */,
 				D14E81EEED8C5B5BFBFE95BA /* WindowManager.swift in Sources */,
 				F124FA4BE70702846955BCA4 /* WorkflowStudioView.swift in Sources */,
 			);
@@ -1940,6 +2235,7 @@
 				5BF7FEC8D2E76330A375D2FD /* CoworkDocumentTextExtractor.swift in Sources */,
 				E57A07E428CD57F7DF32D472 /* CoworkExtendedModels.swift in Sources */,
 				713B5488A2C4A76D27EBF225 /* CoworkGFMTableMarkdown.swift in Sources */,
+				F9E80BACD56583F8DE24C19D /* CoworkHuggingFaceToken.swift in Sources */,
 				523E17A7586B96FDED5221A1 /* CoworkIndexableDocumentTypes.swift in Sources */,
 				DCE179D279393D5DE894DF42 /* CoworkJSONValue.swift in Sources */,
 				4F71AC7C6D78D32C77E13D57 /* CoworkMLXHubCache.swift in Sources */,
@@ -1976,6 +2272,8 @@
 				570E9C84963C76303EB4B210 /* FirewallRuleEvaluator.swift in Sources */,
 				D83D8389899954DE04221E52 /* FirewallRuleModels.swift in Sources */,
 				CA7008CCDF47F3E7E958DB81 /* FirewallTelemetryModels.swift in Sources */,
+				2FA66B053DB686D5AA31FB90 /* ForgeHelpCatalog.swift in Sources */,
+				B8F0CC1E64187C80244AD27D /* ForgeLocale.swift in Sources */,
 				06F5161227DB5D534D19703A /* FortressHelpCatalog.swift in Sources */,
 				042056A32B89374A904E696C /* HelperClientHub.swift in Sources */,
 				AF0B3ABD30DC7A16C320A17D /* HelperProtocol.swift in Sources */,
@@ -2010,6 +2308,7 @@
 			files = (
 				D3F4353798A6476F4C7E7986 /* CitadelVersionCompareTests.swift in Sources */,
 				C96D5AD6C4A2F53EBE278FE7 /* FirewallRuleEvaluatorTests.swift in Sources */,
+				C653300AB399443E92E03C70 /* ForgeTests.swift in Sources */,
 				C57ABBDFE1659DD06E9FDC38 /* KeepOSStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2385,7 +2684,7 @@
 			repositoryURL = "https://github.com/ml-explore/mlx-swift";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.31.3;
+				minimumVersion = 0.31.4;
 			};
 		};
 		999309EA066995E5CCAE20D4 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
@@ -2394,6 +2693,14 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 3.31.3;
+			};
+		};
+		C0D746102D1A788981494BE0 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-examples";
+			requirement = {
+				kind = revision;
+				revision = 378f2449c257788c5067b9f8b086731d76b39b33;
 			};
 		};
 		F0F0EE07D1A1F87D32E74620 /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
@@ -2407,6 +2714,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		346D5AB70A26560CBE12D61A /* StableDiffusion */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0D746102D1A788981494BE0 /* XCRemoteSwiftPackageReference "mlx-swift-examples" */;
+			productName = StableDiffusion;
+		};
 		4BEEB48DAFFF5A1C092C6D2A /* HuggingFace */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4F0254A72E205B5F942710BC /* XCRemoteSwiftPackageReference "swift-huggingface" */;
@@ -2436,6 +2748,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7AC04FA9D4C2BE38486B8C29 /* XCRemoteSwiftPackageReference "mlx-swift" */;
 			productName = MLX;
+		};
+		EEB56B9A73732283BA4136E2 /* Hub */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F0F0EE07D1A1F87D32E74620 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Hub;
 		};
 		F56C0A8AE38EE0E0D14F5CB3 /* MLXHuggingFace */ = {
 			isa = XCSwiftPackageProductDependency;

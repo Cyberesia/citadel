@@ -5,4 +5,5 @@ import Foundation
 public enum CitadelNavSection: String, Sendable {
     case fortress
     case cowork
+    case forge
 }

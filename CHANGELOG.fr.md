@@ -1,0 +1,30 @@
+# Journal des modifications
+
+Les changements notables de Citadel sont documentés ici.
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).  
+Les versions **0.1.0–0.1.3** restent détaillées en anglais dans [CHANGELOG.md](./CHANGELOG.md).
+
+## [Non publié]
+
+## [0.1.4] - 2026-08-22
+
+Troisième surface produit : **Forge** arrive à côté de Fortress et Keep. KeepOS passe du Mission Control à une salle de contrôle, la recherche et des pipelines verticaux. Les installs Hugging Face et Generate dans Studio suivent les limites réelles des modèles.
+
+### Ajouté
+
+- **Forge** — atelier local-first dans la même fenêtre que Fortress et Keep : Studio, Auteur, Édition, Bibliothèque, Modèles, File d’attente, Guide. Chaînes EN/FR dans l’app. Voir [docs/forge.fr.md](docs/forge.fr.md).
+- **Runtimes Forge** — MLX Swift natif (stills SDXL Turbo, LLM de planification Auteur) et MLX externe géré (sans Homebrew) : **mlx-serve** pour LTX-2.5 / H3 / MiniMax Music 3 / ACE-Step 1.5 ; **python-build-standalone** pour LTX-2.3 Distilled et MuseTalk.
+- **Catalogue vidéo** — **LTX-2.5** (`ddalcu/LTX-2.5-MLX-Serve-4bit`, encodeur inclus) est la cible actuelle ; **LTX-2.3 Distilled** reste le repli PocketAI avec un encodeur texte Gemma 3 12B séparé (pas le planificateur Auteur). Les variantes H3 FL2VA / Ref2VA restent visibles avec Install, estimations disque/mémoire et avertissements matériel.
+- **Audio et post** — MiniMax Music 3 (paroles obligatoires), ACE-Step 1.5 (paroles optionnelles), MuseTalk **Re-lipsync** (Vision + AVFoundation ; ce n’est pas un moteur text-to-video).
+- **Studio Forge** — durée et cadence correspondent à ce que le modèle peut réellement générer (LTX-2.5 : 1–4 s à 24/25 im/s). Image de départ / de fin et vidéo de contrôle sont des sélecteurs de fichiers. Generate affiche la progression dans Studio et montre les erreurs au lieu d’échouer en silence.
+- **Salle de contrôle KeepOS** — profils d’agents, verticaux (recherche / réalisateur vidéo), portes qualité, doctor, routage d’ensemble, inspecteur de run autonome, et Agent Factory.
+
+### Corrigé
+
+- **404 Hugging Face** — le parcours d’arborescence ne double plus les chemins imbriqués ; la liste utilise l’API siblings. Un 404 public n’exige pas de jeton.
+- **Jeton Hugging Face** — enregistré pour Citadel sans invite trousseau à chaque rendu SwiftUI ; les packs gated exigent toujours l’acceptation de licence sur le même compte que le jeton.
+- **Generate inerte** — l’alerte mémoire est un vrai dialogue avec **Générer quand même** ; les tâches ne disparaissent plus dans une file invisible.
+
+[Non publié]: https://github.com/Cyberesia/citadel/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/Cyberesia/citadel/compare/v0.1.3...v0.1.4

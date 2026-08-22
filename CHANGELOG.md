@@ -6,9 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.1.3] - 2026-08-08
+## [0.1.4] - 2026-08-22
+
+Citadel’s third product surface: **Forge** ships next to Fortress and Keep. KeepOS grows from Mission Control into control-room, research, and vertical pipelines. Hugging Face installs and Studio Generate are wired to real model limits.
 
 ### Added
+
+- **Forge** — local-first studio in the same window as Fortress and Keep: Studio, Auteur, Edit, Library, Models, Queue, Guide. English and French in-app strings. See [docs/forge.md](docs/forge.md).
+- **Forge runtimes** — native Swift MLX (SDXL Turbo stills, Auteur planner LLM) and managed external MLX (no Homebrew): **mlx-serve** for LTX-2.5 / H3 / MiniMax Music 3 / ACE-Step 1.5; **python-build-standalone** for LTX-2.3 Distilled and MuseTalk.
+- **Video catalog** — **LTX-2.5** (`ddalcu/LTX-2.5-MLX-Serve-4bit`, encoder included) is the current target; **LTX-2.3 Distilled** remains the PocketAI fallback with a separate Gemma 3 12B text encoder (not the Auteur planner). H3 FL2VA / Ref2VA variants stay visible with Install, disk/memory estimates, and hardware warnings.
+- **Audio & post** — MiniMax Music 3 (lyrics required), ACE-Step 1.5 (lyrics optional), MuseTalk **Re-lipsync** (Vision + AVFoundation; not a text-to-video engine).
+- **Forge Studio** — duration and frame rate match what the selected model can run (LTX-2.5: 1–4 s at 24/25 fps). Start/end frame and control video are file pickers. Generate shows progress in Studio and surfaces errors instead of failing silently.
+- **KeepOS control room** — agent profiles, verticals (research / video director), quality gates, doctor, ensemble routing, autonomous run inspector, and Agent Factory.
+
+### Fixed
+
+- **Hugging Face listing 404** — recursive tree walks no longer double nested paths; listing prefers the model siblings API. Token UI is not required for a public 404.
+- **Hugging Face token** — stored for Citadel without login-keychain prompts on every SwiftUI render; gated packs still need license acceptance on the same Hugging Face account as the token.
+- **Generate no-op** — memory warnings use a real alert with **Generate anyway**; jobs no longer vanish into an unseen Queue.
+
+## [0.1.3] - 2026-08-08
 
 - **Response streaming optimisation (Murmura-style)** — delta coalescing + typewriter; live markdown on the answer while it types (no raw `**markdown**` snap at the end); throttled UI updates instead of per-token redraws.
 - **Live Ollama reasoning** — direct `/api/chat` stream with `think: true` so thinking appears immediately (no long blank wait).
@@ -61,7 +78,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Initial public release: Fortress firewall, Keep agents, Prism UI.
 - Open-source README (EN/FR), documentation scaffold, and release guide.
 
-[Unreleased]: https://github.com/Cyberesia/citadel/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/Cyberesia/citadel/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/Cyberesia/citadel/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/Cyberesia/citadel/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Cyberesia/citadel/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Cyberesia/citadel/compare/v0.1.0...v0.1.1

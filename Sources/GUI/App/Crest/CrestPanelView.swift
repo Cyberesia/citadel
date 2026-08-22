@@ -60,6 +60,11 @@ struct CrestPanelView: View {
                         windows.showCowork()
                         onDismiss()
                     }
+                    crestButton(L10n.forge, systemImage: "sparkles.rectangle.stack.fill") {
+                        onOpenCitadel()
+                        windows.showForge()
+                        onDismiss()
+                    }
                 }
             }
 

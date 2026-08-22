@@ -7,16 +7,18 @@ final class WindowManager {
     private let state: AppState
     private let cowork: CoworkState
     private let keepOS: KeepOSState
+    private let forge: ForgeState
     private let fortress: FortressViewModel
     let router: CitadelShellRouter
     private weak var mainWindow: NSWindow?
     private var alertWindow: NSWindow?
     private var alertCancellable: AnyCancellable?
 
-    init(state: AppState, cowork: CoworkState, keepOS: KeepOSState, fortress: FortressViewModel, router: CitadelShellRouter) {
+    init(state: AppState, cowork: CoworkState, keepOS: KeepOSState, forge: ForgeState, fortress: FortressViewModel, router: CitadelShellRouter) {
         self.state = state
         self.cowork = cowork
         self.keepOS = keepOS
+        self.forge = forge
         self.fortress = fortress
         self.router = router
         observeAlerts()
@@ -43,6 +45,7 @@ final class WindowManager {
                 .environmentObject(state)
                 .environmentObject(cowork)
                 .environmentObject(keepOS)
+                .environmentObject(forge)
                 .environmentObject(router)
         )
     }
@@ -64,6 +67,11 @@ final class WindowManager {
 
     func showCowork() {
         router.showCowork()
+        showMainWindow()
+    }
+
+    func showForge() {
+        router.showForge()
         showMainWindow()
     }
 

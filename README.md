@@ -51,6 +51,7 @@ You stay in charge — on your Mac, on your terms.
 - [✨ Features](#-features)
   - [Fortress: Your Network Guardian](#fortress-your-network-guardian)
   - [Keep: Agents Inside the Walls](#keep-agents-inside-the-walls)
+  - [Forge: Create with local AI](#forge-create-with-local-ai)
   - [Prism: Interface That Gets Out of the Way](#prism-interface-that-gets-out-of-the-way)
   - [Trust: Privacy by Architecture](#trust-privacy-by-architecture)
 - [📥 Install Citadel](#-install-citadel)
@@ -77,7 +78,7 @@ You stay in charge — on your Mac, on your terms.
 
 Citadel is a macOS menu-bar app that combines a native application firewall, a full AI agent workspace, and a glass-dark design system — built for people who want **visibility and control** without giving up modern agent tooling.
 
-Fortress watches the network. Keep is where local and cloud AI agents help with files, code, and chores — privately on your Mac. Prism is the shell that ties it together: ambient canvas, menubar presence, and a desk companion when you want one.
+Fortress watches the network. Keep is where local and cloud AI agents help with files, code, and chores — privately on your Mac. Forge creates images, video, sound and stories with local AI. Prism is the shell that ties it together: ambient canvas, menubar presence, and a desk companion when you want one.
 
 Whether you are hardening a work machine or running agents on-device, Citadel is designed to be **open, inspectable, and yours**. The project is under active development; feedback and issues are welcome.
 
@@ -103,7 +104,7 @@ Most security tools and AI clients live in separate worlds. Firewalls block with
 
 **Citadel changes that.**
 
-Citadel treats **network visibility** and **agent work** as one surface: Fortress enforces policy, Keep runs the agents, and Prism keeps the experience calm. Humans and agents share the same walls.
+Citadel treats **network visibility**, **agent work**, and **local media creation** as one surface: Fortress enforces policy, Keep runs the agents, Forge creates media, and Prism keeps the experience calm.
 
 ### Fortress: Your Network Guardian
 
@@ -140,6 +141,22 @@ Your agents run inside Citadel — local models, cloud BYOK, MCP tools, teams, a
 ![Keep Ask — local models, MCP, skills, and workspace tools](docs/assets/keep-sessions.png)
 
 ![Keep Agents — orchestrate Claude Code, Codex, Gemini, and other CLIs](docs/assets/keep-agents.png)
+
+[![][back-to-top]](#readme-top)
+
+<br/>
+
+### Forge: Create with local AI
+
+Forge is Citadel’s local-first studio for images, video, sound, and stories — in the same window as Fortress and Keep.
+
+- **Studio** — prompt, references, and capability-driven model controls
+- **Auteur** — turn a song or idea into an editable, timed shot plan
+- **Edit** — non-destructive retake, re-lipsync, recast, repaint, and outpaint
+- **Models** — install local models; Ready means files *and* a verified runtime
+- **Queue** — cancellable jobs with interrupted recovery after relaunch
+
+On-device image generation uses **SDXL Turbo** through Citadel mlx-swift. Video uses **LTX-2.5** (mlx-serve) with **LTX-2.3 Distilled** as a fallback. H3, MiniMax Music 3, ACE-Step and MuseTalk Re-lipsync are first-class catalog families with Install, variants and hardware warnings. See [docs/forge.md](docs/forge.md).
 
 [![][back-to-top]](#readme-top)
 
@@ -279,6 +296,7 @@ Useful flags for development and CI:
 | `SKIP_COWORKCORE` | No | Skip AionCore download/build | `SKIP_COWORKCORE=1` |
 | `CITADEL_DEMO` | No | Enable demo data (app state) | `CITADEL_DEMO=1` |
 | `CITADEL_FORTRESS_DEMO` | No | Synthetic Fortress traffic | `CITADEL_FORTRESS_DEMO=1` |
+| `CITADEL_FORGE_DEMO` | No | Enable Forge demo media providers (development) | `CITADEL_FORGE_DEMO=1` |
 | `COWORKCORE_LOCAL_BINARY` | No | Use a local CoworkCore binary | `/path/to/aioncore` |
 
 [![][back-to-top]](#readme-top)

@@ -257,6 +257,14 @@ private struct TaskCard: View {
                     .foregroundStyle(PrismTheme.accentSecondary)
                     .lineLimit(1)
             }
+            if task.executionMode == .autonomous {
+                Text(L10n.keepOSAutonomous)
+                    .font(.ps(9, weight: .medium))
+                    .foregroundStyle(PrismTheme.accent)
+            }
+            if let run = latestRun, !run.autonomous.qualityGates.isEmpty {
+                KeepOSGateProgressView(gates: run.autonomous.qualityGates)
+            }
 
             if let explanation = task.routingExplanation {
                 Text(explanation)

@@ -222,4 +222,211 @@ final class KeepOSStoreTests: XCTestCase {
         )
         XCTAssertEqual(preferred?.modelID, "qwen3:latest")
     }
+
+    func testCountGateFailsThenPassesAfterContinuation() {
+        let task = KeepOSTask(
+            title: "Produce 12 ideas",
+            expectedOutput: "12 ideas",
+            executionMode: .autonomous,
+            completionContract: [KeepOSContractItem(title: "12 ideas", kind: .count, requiredCount: 12)]
+        )
+        var run = KeepOSRun(taskID: task.id, status: .autonomous)
+        run.autonomous.executionMode = .autonomous
+        run.autonomous.objective = task.title
+        run.autonomous.qualityGates = KeepOSContractCompiler().compile(task: task)
+        run.autonomous.maxIterations = 8
+
+        let loop = KeepOSAutonomousLoop()
+        let four = (1...4).map { "\($0). Idea \($0)" }.joined(separator: "\n")
+        let (afterFour, first) = loop.decide(run: run, task: task, output: four, hadError: false)
+        guard case .continueWith(let prompt) = first else {
+            return XCTFail("Expected autonomous continuation, got \(first)")
+        }
+        XCTAssertEqual(afterFour.status, .autonomous)
+        XCTAssertTrue(afterFour.autonomous.qualityGates.contains { $0.status == .failed })
+        XCTAssertTrue(prompt.contains("12") || prompt.contains("8"))
+
+        let twelve = (1...12).map { "\($0). Idea \($0)" }.joined(separator: "\n")
+        let (afterTwelve, second) = loop.decide(run: afterFour, task: task, output: twelve, hadError: false)
+        guard case .complete = second else {
+            return XCTFail("Expected completion after 12 ideas, got \(second)")
+        }
+        XCTAssertEqual(afterTwelve.status, .completed)
+        XCTAssertTrue(afterTwelve.autonomous.qualityGates.allSatisfy { $0.status == .passed })
+    }
+
+    func testDetachAttachPersistsRunState() throws {
+        var run = KeepOSRun(status: .autonomous)
+        run.autonomous.executionMode = .autonomous
+        run.autonomous.objective = "Long research"
+        run.autonomous.detached = true
+        run.conversationID = "conv-1"
+        try store.upsertRun(run)
+        let loaded = store.run(id: run.id)
+        XCTAssertEqual(loaded?.autonomous.detached, true)
+        XCTAssertEqual(loaded?.conversationID, "conv-1")
+        XCTAssertEqual(loaded?.autonomous.objective, "Long research")
+    }
+
+    func testProfileMemoryIsolationAndModelChange() throws {
+        var research = KeepOSAgentProfile(agentID: "hermes", name: "research", modelID: "qwen3", memoryScope: .profile)
+        var coding = KeepOSAgentProfile(agentID: "hermes", name: "coding", modelID: "codex", memoryScope: .project)
+        try store.upsertProfile(research)
+        try store.upsertProfile(coding)
+        XCTAssertEqual(store.allProfiles(agentID: "hermes").count, 2)
+
+        research.modelID = "mistral"
+        research.updatedAt = Date()
+        try store.upsertProfile(research)
+        let reloaded = store.allProfiles(agentID: "hermes")
+        let researchReloaded = reloaded.first { $0.id == research.id }
+        XCTAssertEqual(researchReloaded?.name, "research")
+        XCTAssertEqual(researchReloaded?.memoryScope, .profile)
+        XCTAssertEqual(researchReloaded?.modelID, "mistral")
+        XCTAssertEqual(reloaded.first { $0.id == coding.id }?.modelID, "codex")
+    }
+
+    func testEnsembleKeepsMemberOutputs() async throws {
+        struct Stub: KeepOSModelInvoking {
+            func complete(modelID: String, prompt: String) async throws -> String {
+                "answer from \(modelID) for \(prompt)"
+            }
+        }
+        let ensemble = KeepOSEnsemble(name: "Architecture", modelIDs: ["a", "b", "c"], mode: .synthesis)
+        let result = try await KeepOSEnsembleEngine().run(ensemble: ensemble, prompt: "design", invoker: Stub())
+        XCTAssertEqual(result.members.count, 3)
+        XCTAssertTrue(result.finalOutput.contains("[a]"))
+        XCTAssertTrue(result.members.contains { $0.output.contains("answer from b") })
+        try store.upsertEnsemble(ensemble)
+        XCTAssertEqual(store.allEnsembles().count, 1)
+    }
+
+    func testNaturalLanguageWorkflowIsMinimal() {
+        let engine = KeepOSWorkflowEngine()
+        let definition = engine.parse("When a new file appears in Folder A, extract the title, and append it to CSV B.")
+        XCTAssertEqual(definition.trigger, "File added to folder")
+        XCTAssertTrue(definition.steps.contains("Extract fields"))
+        XCTAssertTrue(definition.steps.contains("Append row"))
+        XCTAssertLessThanOrEqual(definition.steps.count, 5)
+        XCTAssertTrue(definition.permissions.contains("fs-write"))
+        let yaml = engine.exportYAML(definition)
+        XCTAssertTrue(yaml.contains("trigger:"))
+        let edited = engine.applyEdit("Ask me before sending the result.", to: definition)
+        XCTAssertTrue(edited.permissions.contains("human-approval"))
+    }
+
+    func testRouterLocalFirstIsExplainable() {
+        let task = KeepOSTask(title: "Summarize confidential notes", riskLevel: .high)
+        let project = KeepOSProject(name: "Private", policyNotes: "local-only")
+        let router = KeepOSModelRouter()
+        let localFirst = router.route(
+            task: task,
+            project: project,
+            profile: .localFirst,
+            candidates: [
+                KeepOSModelCandidate(modelID: "qwen3", providerID: "ollama", title: "Qwen", isLocal: true, supportsTools: true),
+                KeepOSModelCandidate(modelID: "gpt-4o", providerID: "openai", title: "GPT", isLocal: false, supportsTools: true)
+            ],
+            sensitive: true
+        )
+        XCTAssertEqual(localFirst?.modelID, "qwen3")
+        XCTAssertTrue(localFirst?.explanation.contains("local-first") == true)
+
+        let quality = router.route(
+            task: KeepOSTask(title: "Draft a blog post"),
+            project: nil,
+            profile: .bestQuality,
+            candidates: [
+                KeepOSModelCandidate(modelID: "qwen3", providerID: "ollama", title: "Qwen", isLocal: true, supportsTools: true),
+                KeepOSModelCandidate(modelID: "gpt-4o", providerID: "openai", title: "GPT", isLocal: false, supportsTools: true)
+            ],
+            sensitive: false
+        )
+        XCTAssertEqual(quality?.modelID, "gpt-4o")
+        XCTAssertFalse(quality?.explanation.isEmpty ?? true)
+    }
+
+    func testPipelineLockPreservesStageOnRerun() throws {
+        var pipeline = KeepOSPipelineRun(
+            verticalID: "video-director",
+            templateID: "explainer",
+            title: "Explainer",
+            stages: [
+                KeepOSPipelineStage(id: "brief", title: "Brief", status: .done),
+                KeepOSPipelineStage(id: "script", title: "Script", status: .done),
+                KeepOSPipelineStage(id: "broll", title: "B-roll", status: .pending)
+            ]
+        )
+        pipeline.lock(stageID: "script", locked: true)
+        pipeline.rerun(stageID: "script")
+        XCTAssertEqual(pipeline.stages.first { $0.id == "script" }?.locked, true)
+        pipeline.rerun(stageID: "broll")
+        XCTAssertEqual(pipeline.stages.first { $0.id == "broll" }?.status, .pending)
+        try store.upsertPipeline(pipeline)
+        XCTAssertEqual(store.allPipelines().count, 1)
+    }
+
+    func testReportedUsageNeverInventsValues() {
+        var usage = KeepOSTokenUsage()
+        XCTAssertFalse(usage.isReported)
+        usage.mergeReported(KeepOSTokenUsage(inputTokens: 12, outputTokens: 4))
+        XCTAssertEqual(usage.inputTokens, 12)
+        XCTAssertEqual(usage.outputTokens, 4)
+        XCTAssertNil(usage.cost)
+        usage.mergeReported(KeepOSTokenUsage(inputTokens: 3, outputTokens: 1, cost: 0.02))
+        XCTAssertEqual(usage.inputTokens, 15)
+        XCTAssertEqual(usage.cost, 0.02)
+    }
+
+    func testPersistedAutonomousOutputResumesGates() {
+        let task = KeepOSTask(
+            title: "Produce 12 ideas",
+            executionMode: .autonomous,
+            completionContract: [KeepOSContractItem(title: "12 ideas", kind: .count, requiredCount: 12)]
+        )
+        var run = KeepOSRun(taskID: task.id, status: .autonomous)
+        run.autonomous.executionMode = .autonomous
+        run.autonomous.objective = task.title
+        run.autonomous.qualityGates = KeepOSContractCompiler().compile(task: task)
+        run.autonomous.lastOutput = (1...4).map { "\($0). Idea \($0)" }.joined(separator: "\n")
+        let (recovered, decision) = KeepOSAutonomousLoop().decide(
+            run: run,
+            task: task,
+            output: run.autonomous.lastOutput,
+            hadError: false
+        )
+        guard case .continueWith = decision else {
+            return XCTFail("Interrupted run with 4/12 ideas must continue, got \(decision)")
+        }
+        XCTAssertEqual(recovered.status, .autonomous)
+    }
+
+    func testDoctorReportsMissingRuntime() {
+        let report = KeepOSDoctor().diagnose(
+            coreRunning: false,
+            localModels: 0,
+            cloudProviders: 0,
+            workspacePath: "/tmp/missing-keepos-workspace",
+            mcpEnabled: 0
+        )
+        XCTAssertEqual(report.overall, .offline)
+        XCTAssertTrue(report.findings.contains { $0.id == "runtime" })
+    }
+
+    func testSchemaV3AutonomousPayloadRoundTrip() throws {
+        var task = KeepOSTask(title: "Autonomous write", executionMode: .autonomous)
+        task.completionContract = [KeepOSContractItem(title: "12 ideas", kind: .count, requiredCount: 12)]
+        try store.upsertTask(task)
+        let loadedTask = store.allTasks().first { $0.id == task.id }
+        XCTAssertEqual(loadedTask?.executionMode, .autonomous)
+        XCTAssertEqual(loadedTask?.completionContract.first?.requiredCount, 12)
+
+        var run = KeepOSRun(taskID: task.id, status: .gateFailed)
+        run.autonomous.iterations = 2
+        run.autonomous.qualityGates = [KeepOSQualityGate(kind: .count, title: "12 ideas", requiredCount: 12, currentCount: 4, status: .failed)]
+        try store.upsertRun(run)
+        let loaded = store.run(id: run.id)
+        XCTAssertEqual(loaded?.autonomous.iterations, 2)
+        XCTAssertEqual(loaded?.autonomous.qualityGates.first?.status, .failed)
+    }
 }

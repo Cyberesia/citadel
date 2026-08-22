@@ -5,6 +5,7 @@ struct MissionControlView: View {
     @EnvironmentObject var cowork: CoworkState
     @EnvironmentObject var state: AppState
     @EnvironmentObject var router: CitadelShellRouter
+    @State private var controlRoomAgent: CoworkManagedAgent?
 
     var body: some View {
         ScrollView {
@@ -20,10 +21,18 @@ struct MissionControlView: View {
                     systemSection
                         .frame(width: 280)
                 }
+                activeRunsSection
+                usageSection
                 todaySection
                 activitySection
             }
             .padding(24)
+        }
+        .sheet(item: $controlRoomAgent) { agent in
+            KeepOSControlRoomView(agent: agent)
+                .environmentObject(keepOS)
+                .environmentObject(cowork)
+                .frame(minWidth: 520, minHeight: 420)
         }
         .onAppear {
             keepOS.syncAttentionFromCowork()
@@ -53,6 +62,15 @@ struct MissionControlView: View {
             .prismButton(.secondary)
             .keyboardShortcut("k", modifiers: .command)
         }
+    }
+
+    private func runBadge(_ run: KeepOSRun) -> String {
+        if run.autonomous.qualityGates.contains(where: { $0.status == .failed }) && run.status.isActive {
+            return run.status == .autonomous ? L10n.keepOSContinuing : L10n.keepOSGateFailed
+        }
+        if run.autonomous.detached { return L10n.keepOSDetached }
+        if run.status == .needsUser { return L10n.keepOSNeedsYou }
+        return run.status.rawValue
     }
 
     private var greetingLine: String {
@@ -109,7 +127,13 @@ struct MissionControlView: View {
 
             MissionControlSection(title: L10n.keepOSAgents, icon: "cpu") {
                 ForEach(cowork.managedAgents.prefix(6)) { agent in
-                    AgentStatusRow(agent: agent)
+                    Button {
+                        keepOS.runDoctor()
+                        controlRoomAgent = agent
+                    } label: {
+                        AgentStatusRow(agent: agent)
+                    }
+                    .buttonStyle(PrismHandButtonStyle())
                 }
                 if cowork.managedAgents.isEmpty {
                     Text(L10n.t("No agents reported", "Aucun agent signalé"))
@@ -151,6 +175,60 @@ struct MissionControlView: View {
         case .starting: return L10n.t("Starting", "Démarrage")
         case .stopped: return L10n.t("Stopped", "Arrêté")
         case .failed: return L10n.t("Failed", "Échec")
+        }
+    }
+
+    private var activeRunsSection: some View {
+        MissionControlSection(title: L10n.keepOSActiveRuns, icon: "bolt.horizontal.fill") {
+            let runs = keepOS.activeAutonomousRuns
+            if runs.isEmpty {
+                Text(L10n.t("No active runs", "Aucune exécution active"))
+                    .font(.ps(11))
+                    .foregroundStyle(PrismTheme.textTertiary)
+            } else {
+                ForEach(runs.prefix(8)) { run in
+                    Button {
+                        keepOS.inspectingRunID = run.id
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(run.autonomous.objective.isEmpty ? (keepOS.tasks.first { $0.id == run.taskID }?.title ?? "Run") : run.autonomous.objective)
+                                    .font(.ps(12, weight: .semibold))
+                                    .lineLimit(1)
+                                Spacer()
+                                Text(runBadge(run))
+                                    .font(.ps(10, weight: .medium))
+                                    .foregroundStyle(run.autonomous.qualityGates.contains(where: { $0.status == .failed }) ? PrismTheme.signalDeny : PrismTheme.textTertiary)
+                            }
+                            if !run.autonomous.qualityGates.isEmpty {
+                                KeepOSGateProgressView(gates: run.autonomous.qualityGates)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(PrismHandButtonStyle())
+                }
+            }
+        }
+    }
+
+    private var usageSection: some View {
+        MissionControlSection(title: L10n.keepOSUsage, icon: "chart.bar") {
+            let live = cowork.conversationUsage
+            let persisted = keepOS.reportedUsageToday
+            let input = persisted.inputTokens ?? (live.totalInputTokens > 0 ? live.totalInputTokens : nil)
+            let output = persisted.outputTokens ?? (live.totalOutputTokens > 0 ? live.totalOutputTokens : nil)
+            if input == nil && output == nil && persisted.cost == nil {
+                Text(L10n.keepOSNotReported)
+                    .font(.ps(11))
+                    .foregroundStyle(PrismTheme.textTertiary)
+            } else {
+                HStack(spacing: 20) {
+                    StatChip(label: "Input", value: input.map(String.init) ?? L10n.keepOSNotReported)
+                    StatChip(label: "Output", value: output.map(String.init) ?? L10n.keepOSNotReported)
+                    StatChip(label: L10n.t("Cost", "Coût"), value: persisted.cost.map { String(format: "%.4f", $0) } ?? L10n.keepOSNotReported)
+                }
+            }
         }
     }
 
@@ -276,9 +354,15 @@ private struct AgentStatusRow: View {
             Circle()
                 .fill(statusColor)
                 .frame(width: 6, height: 6)
-            Text(agent.displayName)
-                .font(.ps(11))
-                .foregroundStyle(PrismTheme.textPrimary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(agent.displayName)
+                    .font(.ps(11))
+                    .foregroundStyle(PrismTheme.textPrimary)
+                Text(agent.subtitleLine)
+                    .font(.ps(9))
+                    .foregroundStyle(PrismTheme.textTertiary)
+                    .lineLimit(1)
+            }
             Spacer()
             Text(agent.status ?? agent.health ?? "—")
                 .font(.ps(10))

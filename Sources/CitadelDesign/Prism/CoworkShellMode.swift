@@ -16,15 +16,18 @@ public enum CoworkShellMode: String, CaseIterable, Identifiable, Sendable {
     case tools
     case schedule
     case agents
+    case research
+    case director
+    case factory
 
     public var id: String { rawValue }
 
-    /// Primary operational strip — Mission Control first.
+    /// Primary operational strip — Operations first.
     public static var primaryCases: [CoworkShellMode] {
         [.missionControl, .home, .projects, .goals, .tasks, .memory]
     }
     public static var advancedCases: [CoworkShellMode] {
-        [.workflows, .analytics, .sessions, .teams, .assistants, .tools, .schedule, .agents]
+        [.workflows, .analytics, .sessions, .teams, .assistants, .tools, .schedule, .agents, .research, .director, .factory]
     }
 
     public var label: String {
@@ -43,6 +46,9 @@ public enum CoworkShellMode: String, CaseIterable, Identifiable, Sendable {
         case .tools: return L10n.coworkTools
         case .schedule: return L10n.coworkSchedule
         case .agents: return L10n.coworkAgents
+        case .research: return L10n.keepOSResearch
+        case .director: return L10n.keepOSDirector
+        case .factory: return L10n.keepOSFactory
         }
     }
 
@@ -62,6 +68,9 @@ public enum CoworkShellMode: String, CaseIterable, Identifiable, Sendable {
         case .tools: return "wrench.and.screwdriver.fill"
         case .schedule: return "calendar.badge.clock"
         case .agents: return "cpu.fill"
+        case .research: return "magnifyingglass"
+        case .director: return "film"
+        case .factory: return "hammer.fill"
         }
     }
 

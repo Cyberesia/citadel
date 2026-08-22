@@ -1,5 +1,5 @@
 {
-  "originHash" : "46d8193fe91ecec1a58adc572540d20c94e368d77b3556cc81870f008c4371fe",
+  "originHash" : "e2c94d982a6c0f11da9b6e3b5d306a95afe316a1633dbd58ed713c9fa7f1bbbc",
   "pins" : [
     {
       "identity" : "eventsource",
@@ -11,12 +11,29 @@
       }
     },
     {
+      "identity" : "gzipswift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/1024jp/GzipSwift",
+      "state" : {
+        "revision" : "731037f6cc2be2ec01562f6597c1d0aa3fe6fd05",
+        "version" : "6.0.1"
+      }
+    },
+    {
       "identity" : "mlx-swift",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ml-explore/mlx-swift",
       "state" : {
         "revision" : "dc43e62d7055353c7f99fa071a4e71d29dfddc44",
         "version" : "0.31.4"
+      }
+    },
+    {
+      "identity" : "mlx-swift-examples",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ml-explore/mlx-swift-examples",
+      "state" : {
+        "revision" : "378f2449c257788c5067b9f8b086731d76b39b33"
       }
     },
     {

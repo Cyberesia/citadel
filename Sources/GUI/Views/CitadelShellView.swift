@@ -6,6 +6,7 @@ struct CitadelShellView: View {
     @EnvironmentObject var state: AppState
     @EnvironmentObject var cowork: CoworkState
     @EnvironmentObject var keepOS: KeepOSState
+    @EnvironmentObject var forge: ForgeState
     let fortress: FortressViewModel
     @EnvironmentObject var router: CitadelShellRouter
     @AppStorage("citadel.locale") private var localeRaw = CitadelLocale.current.rawValue
@@ -98,6 +99,14 @@ struct CitadelShellView: View {
                 }
                 updatePalette()
             }
+            .onChange(of: router.forgeMode) { mode in
+                forge.mode = mode
+            }
+            .onChange(of: forge.mode) { mode in
+                if router.section == .forge && router.forgeMode != mode {
+                    router.forgeMode = mode
+                }
+            }
         }
         .frame(minWidth: 1000, minHeight: 640)
         .prismGlobalInteraction()
@@ -126,6 +135,7 @@ struct CitadelShellView: View {
                 expandedSection: $router.section,
                 fortressMode: $router.fortressMode,
                 coworkMode: $router.coworkMode,
+                forgeMode: $router.forgeMode,
                 onKeepHelp: router.section == .cowork ? {
                     cowork.keepHelpTopicID = contextualHelpTopic
                     cowork.showKeepHelp = true
@@ -133,6 +143,10 @@ struct CitadelShellView: View {
                 onFortressHelp: router.section == .fortress ? {
                     state.fortressHelpTopicID = fortressHelpTopic
                     state.showFortressHelp = true
+                } : nil,
+                onForgeHelp: router.section == .forge ? {
+                    forge.helpTopicID = forgeHelpTopic
+                    forge.showHelp = true
                 } : nil
             )
         }
@@ -148,6 +162,17 @@ struct CitadelShellView: View {
         }
     }
 
+    private var forgeHelpTopic: String {
+        switch router.forgeMode {
+        case .studio: return "forge-studio"
+        case .auteur: return "forge-auteur"
+        case .edit: return "forge-edit"
+        case .library: return "forge-what"
+        case .models: return "forge-models"
+        case .queue: return "forge-resources"
+        }
+    }
+
     private var contextualHelpTopic: String {
         switch router.coworkMode {
         case .missionControl: return "ask-start"
@@ -159,6 +184,7 @@ struct CitadelShellView: View {
         case .tools: return "tools-mcp"
         case .schedule: return "schedule"
         case .agents: return "agents-what"
+        case .research, .director, .factory: return "ask-start"
         }
     }
 
@@ -188,7 +214,12 @@ struct CitadelShellView: View {
             case .tools: return "\(L10n.keep) · \(L10n.coworkTools)"
             case .schedule: return "\(L10n.keep) · \(L10n.coworkSchedule)"
             case .agents: return "\(L10n.keep) · \(L10n.coworkAgents)"
+            case .research: return "\(L10n.keep) · \(L10n.keepOSResearch)"
+            case .director: return "\(L10n.keep) · \(L10n.keepOSDirector)"
+            case .factory: return "\(L10n.keep) · \(L10n.keepOSFactory)"
             }
+        case .forge:
+            return "\(L10n.forge) · \(L10n.forgeSubtitle)"
         }
     }
 
@@ -200,6 +231,10 @@ struct CitadelShellView: View {
                 fortressPanel
             case .cowork:
                 coworkPanel
+            case .forge:
+                ForgeRootView()
+                    .environmentObject(forge)
+                    .environmentObject(router)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -242,7 +277,8 @@ struct CitadelShellView: View {
     private var coworkPanel: some View {
         ZStack(alignment: .top) {
             Group {
-                if let _ = cowork.activeConversationID {
+                if let conversationID = cowork.activeConversationID,
+                   !keepOS.isConversationDetached(conversationID) {
                     CoworkConversationView()
                 } else {
                     switch router.coworkMode {
@@ -274,6 +310,12 @@ struct CitadelShellView: View {
                         CoworkScheduledTasksView()
                     case .agents:
                         CoworkAgentSettingsView()
+                    case .research:
+                        ResearchWorkspaceView()
+                    case .director:
+                        VideoDirectorView()
+                    case .factory:
+                        AgentFactoryView()
                     }
                 }
             }
@@ -307,6 +349,14 @@ struct CitadelShellView: View {
                 .environmentObject(router)
                 .prismSheetChrome(minWidth: 760, minHeight: 520)
         }
+        .sheet(item: Binding(
+            get: { keepOS.inspectingRunID.map(IdentifiedUUID.init) },
+            set: { keepOS.inspectingRunID = $0?.id }
+        )) { wrapper in
+            AutonomousRunInspector(runID: wrapper.id)
+                .environmentObject(keepOS)
+                .environmentObject(cowork)
+        }
     }
 
     private func updatePalette() {
@@ -319,6 +369,12 @@ struct CitadelShellView: View {
                 secondary: PrismTheme.dominantMid,
                 accent: Color(red: 0.55, green: 0.38, blue: 1.0)
             ).tempered(blend: 0.26)
+        case .forge:
+            palette = ExtractedPalette(
+                primary: Color(red: 0.08, green: 0.11, blue: 0.12),
+                secondary: PrismTheme.dominantMid,
+                accent: Color(red: 0.42, green: 0.62, blue: 0.56)
+            ).tempered(blend: 0.22)
         case .fortress:
             switch router.fortressMode {
             case .activity:
@@ -354,4 +410,8 @@ struct CitadelShellView: View {
             }
         }
     }
+}
+
+private struct IdentifiedUUID: Identifiable {
+    let id: UUID
 }

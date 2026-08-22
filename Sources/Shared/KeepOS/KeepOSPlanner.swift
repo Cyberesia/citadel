@@ -18,7 +18,7 @@ public struct KeepOSPlanner: Sendable {
             risk: KeepOSRiskLevel = .low,
             dependencies: [UUID] = []
         ) -> KeepOSTask {
-            let task = KeepOSTask(
+            var task = KeepOSTask(
                 goalID: goal.id,
                 projectID: goal.projectID ?? project?.id,
                 title: title,
@@ -30,8 +30,13 @@ public struct KeepOSPlanner: Sendable {
                 riskLevel: risk,
                 verificationMethod: verification,
                 status: dependencies.isEmpty ? .ready : .backlog,
-                sortOrder: order
+                sortOrder: order,
+                executionMode: goal.autonomy == .autonomous ? .autonomous : .interactive
             )
+            if goal.autonomy == .autonomous {
+                let compiler = KeepOSContractCompiler()
+                task.completionContract = compiler.infer(from: task)
+            }
             order += 1
             return task
         }

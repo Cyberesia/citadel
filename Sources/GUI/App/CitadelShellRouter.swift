@@ -7,6 +7,7 @@ final class CitadelShellRouter: ObservableObject {
     @Published var section: CitadelNavSection = .fortress
     @Published var fortressMode: FortressShellMode = .activity
     @Published var coworkMode: CoworkShellMode = .missionControl
+    @Published var forgeMode: ForgeShellMode = .studio
 
     func showActivity() {
         section = .fortress
@@ -25,5 +26,9 @@ final class CitadelShellRouter: ObservableObject {
 
     func showCowork() {
         section = .cowork
+    }
+
+    func showForge() {
+        section = .forge
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-/// Normalizes system events into a single inspectable stream for Mission Control and diagnostics.
+/// Normalizes system events into a single inspectable stream for Operations and diagnostics.
 public final class KeepOSEventBus: @unchecked Sendable {
     public static let shared = KeepOSEventBus()
 

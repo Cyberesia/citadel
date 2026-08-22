@@ -7,6 +7,7 @@ struct GoalsView: View {
     @State private var objective = ""
     @State private var context = ""
     @State private var autonomy: KeepOSAutonomyLevel = .supervised
+    @State private var doneWhen = ""
     @State private var draftProjectID: UUID?
 
     var body: some View {
@@ -84,6 +85,9 @@ struct GoalsView: View {
                     if !goal.context.isEmpty {
                         section("Context", goal.context)
                     }
+                    if !goal.desiredOutputs.isEmpty {
+                        section(L10n.keepOSDoneWhen, goal.desiredOutputs)
+                    }
 
                     let goalTasks = keepOS.tasks.filter { $0.goalID == goal.id }.sorted { $0.sortOrder < $1.sortOrder }
                     if !goalTasks.isEmpty {
@@ -159,6 +163,8 @@ struct GoalsView: View {
                     Text(level.rawValue).tag(level)
                 }
             }
+            TextField(L10n.keepOSDoneWhen, text: $doneWhen, axis: .vertical)
+                .lineLimit(2...4)
             HStack {
                 Spacer()
                 Button(L10n.t("Cancel", "Annuler")) { showCreate = false }
@@ -217,12 +223,14 @@ struct GoalsView: View {
                 objective: objective.trimmingCharacters(in: .whitespaces),
                 projectID: draftProjectID,
                 context: context,
-                autonomy: autonomy
+                autonomy: autonomy,
+                desiredOutputs: doneWhen
             )
             keepOS.selectedProjectID = draftProjectID
             keepOS.selectedGoalID = goal.id
             objective = ""
             context = ""
+            doneWhen = ""
             showCreate = false
         } catch {
             keepOS.lastError = error.localizedDescription

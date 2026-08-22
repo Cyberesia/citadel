@@ -10,6 +10,20 @@ enum CoworkMLXHubCache {
             .appendingPathComponent(repoID, isDirectory: true)
     }
 
+    /// Hugging Face HubApi layout used by MLX Stable Diffusion: `{base}/models/{repoID}`.
+    static func citadelHubApiDirectory() -> URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent("Library/Application Support", isDirectory: true)
+        return base.appendingPathComponent("Citadel/MLXHub", isDirectory: true)
+    }
+
+    static func citadelHubApiRepoDirectory(forRepoID repoID: String) -> URL {
+        citadelHubApiDirectory()
+            .appendingPathComponent("models", isDirectory: true)
+            .appendingPathComponent(repoID, isDirectory: true)
+    }
+
     static func hubRepoFolderName(repoID: String) -> String {
         "models--" + repoID.replacingOccurrences(of: "/", with: "--")
     }
@@ -39,6 +53,8 @@ enum CoworkMLXHubCache {
         guard !trimmed.isEmpty else { return nil }
         let citadel = citadelCacheDirectory(forRepoID: trimmed)
         if directoryHasWeights(at: citadel) { return citadel.path }
+        let hubApi = citadelHubApiRepoDirectory(forRepoID: trimmed)
+        if directoryHasWeights(at: hubApi) { return hubApi.path }
 
         let folder = hubRepoFolderName(repoID: trimmed)
         let fm = FileManager.default
@@ -69,6 +85,24 @@ enum CoworkMLXHubCache {
 
     static func isRepoComplete(_ repoID: String) -> Bool {
         localModelPath(forRepoID: repoID) != nil
+    }
+
+    /// HubApi loads `{downloadBase}/models/{repoID}/…`. Point that path at whatever
+    /// complete snapshot Citadel already found (Keep cache or Hugging Face hub).
+    static func materializeHubApiLayout(forRepoID repoID: String) throws {
+        let trimmed = repoID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let dest = citadelHubApiRepoDirectory(forRepoID: trimmed)
+        if directoryHasWeights(at: dest) { return }
+        guard let sourcePath = localModelPath(forRepoID: trimmed) else { return }
+        let source = URL(fileURLWithPath: sourcePath).standardizedFileURL
+        if source == dest.standardizedFileURL { return }
+        let fm = FileManager.default
+        try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if fm.fileExists(atPath: dest.path) {
+            try fm.removeItem(at: dest)
+        }
+        try fm.createSymbolicLink(at: dest, withDestinationURL: source)
     }
 
     static func partialBytes(forRepoID repoID: String) -> Int64 {
@@ -113,6 +147,10 @@ enum CoworkMLXHubCache {
         let citadel = citadelCacheDirectory(forRepoID: trimmed)
         if fm.fileExists(atPath: citadel.path) {
             try fm.removeItem(at: citadel)
+        }
+        let hubApi = citadelHubApiRepoDirectory(forRepoID: trimmed)
+        if fm.fileExists(atPath: hubApi.path) {
+            try fm.removeItem(at: hubApi)
         }
     }
 

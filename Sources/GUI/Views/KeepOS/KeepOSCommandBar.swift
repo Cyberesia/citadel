@@ -317,15 +317,31 @@ struct KeepOSCommandBar: View {
     // MARK: - Data
 
     private var navigateItems: [CommandResult] {
-        CoworkShellMode.allCases.map { mode in
+        let keep = CoworkShellMode.allCases.map { mode in
             CommandResult(
                 id: "nav.\(mode.rawValue)",
                 title: mode.label,
                 subtitle: L10n.keepOSCommandGoTo,
                 icon: mode.systemImage,
-                action: { router.coworkMode = mode }
+                action: {
+                    router.section = .cowork
+                    router.coworkMode = mode
+                }
             )
-        }.matching(needle)
+        }
+        let forge = ForgeShellMode.allCases.map { mode in
+            CommandResult(
+                id: "nav.forge.\(mode.rawValue)",
+                title: mode.label,
+                subtitle: L10n.forge,
+                icon: mode.systemImage,
+                action: {
+                    router.section = .forge
+                    router.forgeMode = mode
+                }
+            )
+        }
+        return (keep + forge).matching(needle)
     }
 
     private var actionItems: [CommandResult] {
@@ -363,6 +379,23 @@ struct KeepOSCommandBar: View {
                 subtitle: L10n.keepOSMemory,
                 icon: "brain.head.profile",
                 action: { router.coworkMode = .memory }
+            ),
+            CommandResult(
+                id: "action.doctor",
+                title: L10n.keepOSDoctor,
+                subtitle: L10n.keepOSControlRoom,
+                icon: "stethoscope",
+                action: {
+                    keepOS.runDoctor()
+                    router.coworkMode = .agents
+                }
+            ),
+            CommandResult(
+                id: "action.runs",
+                title: L10n.keepOSActiveRuns,
+                subtitle: L10n.keepOSCommandGoTo,
+                icon: "bolt.horizontal",
+                action: { router.coworkMode = .missionControl }
             )
         ].matching(needle)
     }

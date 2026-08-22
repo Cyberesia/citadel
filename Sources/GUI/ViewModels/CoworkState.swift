@@ -79,6 +79,8 @@ final class CoworkState: ObservableObject {
 
     @Published var lastTokenUsage: CoworkTokenUsage?
     @Published var conversationUsage = CoworkConversationUsageStats()
+    @Published private(set) var backgroundStreamingIDs: Set<String> = []
+    private var backgroundTurnWaiters: [String: [CheckedContinuation<Void, Never>]] = [:]
     @Published var messageSearchQuery = ""
     @Published var messageSearchResults: [CoworkMessage] = []
     @Published var cronJobs: [CoworkCronJob] = []
@@ -455,7 +457,9 @@ final class CoworkState: ObservableObject {
         webSocket.on(event: "turn.completed") { [weak self] data in
             Task { @MainActor in
                 self?.forwardKeepOSEvent("turn.completed", data: data)
-                await self?.onTurnCompleted()
+                let conversationID = (try? JSONDecoder.cowork.decode(CoworkWSEvent.self, from: data))?.body?.conversationID
+                    ?? (try? JSONDecoder.cowork.decode(CoworkWSResponseMessage.self, from: data))?.conversationID
+                await self?.onTurnCompleted(conversationID: conversationID)
             }
         }
         webSocket.on(event: "conversation.artifact") { [weak self] _ in
@@ -1931,6 +1935,205 @@ final class CoworkState: ObservableObject {
         }
     }
 
+    struct BackgroundTurn: Equatable, Sendable {
+        var conversationID: String
+        var failed: Bool
+        var summary: String?
+        var assistantText: String
+        var usage: CoworkTokenUsage?
+    }
+
+    func fetchAssistantText(for conversationID: String) async -> String {
+        if activeConversationID == conversationID {
+            return messages
+                .filter { !$0.isUser && !$0.isThinking && !$0.isToolMessage }
+                .map(\.textBody)
+                .joined(separator: "\n")
+        }
+        if let client {
+            if let page = try? await client.listMessages(conversationID: conversationID) {
+                return page.items
+                    .filter { !$0.isUser && !$0.isThinking && !$0.isToolMessage }
+                    .map(\.textBody)
+                    .joined(separator: "\n")
+            }
+        }
+        let transcript = CoworkDirectChatStore.load(conversationID: conversationID)
+        return CoworkDirectChatStore.coworkMessages(from: transcript)
+            .filter { !$0.isUser && !$0.isThinking && !$0.isToolMessage }
+            .map(\.textBody)
+            .joined(separator: "\n")
+    }
+
+    func waitUntilTurnIdle(conversationID: String? = nil) async {
+        let target = conversationID ?? activeConversationID
+        if let target, backgroundStreamingIDs.contains(target) {
+            await waitForBackgroundTurn(target)
+            return
+        }
+        if target == nil || target == activeConversationID {
+            for _ in 0..<900 {
+                if !isSending && !isStreaming { return }
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        }
+    }
+
+    func sendToConversation(_ conversationID: String, text: String) async -> BackgroundTurn {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return BackgroundTurn(conversationID: conversationID, failed: true, summary: "Empty prompt", assistantText: "", usage: nil)
+        }
+        if conversationID == activeConversationID {
+            await sendInConversation(trimmed)
+            await waitUntilTurnIdle(conversationID: conversationID)
+            return BackgroundTurn(
+                conversationID: conversationID,
+                failed: statusMessage != nil,
+                summary: statusMessage,
+                assistantText: await fetchAssistantText(for: conversationID),
+                usage: lastTokenUsage
+            )
+        }
+        guard let client else {
+            return BackgroundTurn(conversationID: conversationID, failed: true, summary: L10n.coreNotReady, assistantText: "", usage: nil)
+        }
+        let before = await fetchAssistantText(for: conversationID)
+        backgroundStreamingIDs.insert(conversationID)
+        defer { backgroundStreamingIDs.remove(conversationID) }
+        do {
+            await prepareConversationRuntimeBeforeSend(conversationID: conversationID)
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                backgroundTurnWaiters[conversationID, default: []].append(continuation)
+                Task { @MainActor [weak self] in
+                    guard let self else {
+                        continuation.resume()
+                        return
+                    }
+                    do {
+                        _ = try await client.sendMessage(conversationID: conversationID, input: trimmed)
+                        self.pollResumeIfReplyGrew(conversationID, before: before)
+                    } catch {
+                        self.resumeBackgroundWaiters(conversationID)
+                    }
+                    try? await Task.sleep(nanoseconds: 8 * 60 * 1_000_000_000)
+                    self.resumeBackgroundWaiters(conversationID)
+                }
+            }
+            return BackgroundTurn(
+                conversationID: conversationID,
+                failed: false,
+                summary: nil,
+                assistantText: await fetchAssistantText(for: conversationID),
+                usage: lastTokenUsage
+            )
+        } catch {
+            resumeBackgroundWaiters(conversationID)
+            return BackgroundTurn(
+                conversationID: conversationID,
+                failed: true,
+                summary: error.localizedDescription,
+                assistantText: await fetchAssistantText(for: conversationID),
+                usage: lastTokenUsage
+            )
+        }
+    }
+
+    /// Starts a new session without stealing the visible conversation.
+    func sendAutonomousInBackground(text: String, workspace: String?) async -> BackgroundTurn? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let client, let provider = selectedProvider, let model = resolvedHomeModelID, let assistant = selectedAssistant else {
+            return nil
+        }
+        do {
+            try await ensureCoreReady()
+            if shouldUseAgentToolPipeline() {
+                await prepareMcpSelectionForSend()
+            }
+            let mcpIDs = effectiveMcpIDs
+            let skillIDs = effectiveSkillIDs
+            let useTools = shouldUseAgentToolPipeline(mcpIDs: mcpIDs, skillIDs: skillIDs)
+            let workspacePath = (workspace ?? self.workspacePath).trimmingCharacters(in: .whitespacesAndNewlines)
+            let request = CoworkCreateConversationRequest(
+                name: String(trimmed.prefix(80)),
+                model: CoworkProviderModelRef(providerID: provider.id, model: model),
+                assistant: CoworkAssistantRef(
+                    id: assistant.id,
+                    locale: CitadelLocale.current.rawValue,
+                    conversationOverrides: useTools
+                        ? CoworkConversationOverrides(
+                            model: model,
+                            permission: agentPermissionMode,
+                            mcpIDs: mcpIDs,
+                            skillIDs: skillIDs
+                        )
+                        : chatOnlyCreateOverrides(model: model)
+                ),
+                extra: useTools
+                    ? CoworkConversationExtra(
+                        workspace: workspacePath.isEmpty ? nil : workspacePath,
+                        customWorkspace: !workspacePath.isEmpty,
+                        selectedMcpServerIDs: mcpIDs,
+                        skillIDs: skillIDs
+                    )
+                    : chatOnlyCreateExtra(
+                        workspace: workspacePath.isEmpty ? nil : workspacePath,
+                        customWorkspace: !workspacePath.isEmpty,
+                        defaultFiles: nil
+                    )
+            )
+            let conversation = try await client.createConversation(request)
+            await refreshConversations()
+            return await sendToConversation(conversation.id, text: trimmed)
+        } catch {
+            return BackgroundTurn(conversationID: "", failed: true, summary: error.localizedDescription, assistantText: "", usage: nil)
+        }
+    }
+
+    func stopGeneration(in conversationID: String) async {
+        guard let client else { return }
+        if conversationID == activeConversationID {
+            await stopGeneration()
+            return
+        }
+        resumeBackgroundWaiters(conversationID)
+        backgroundStreamingIDs.remove(conversationID)
+        if let turnID = activeTurnID {
+            try? await client.cancelTurn(conversationID: conversationID, turnID: turnID)
+        }
+    }
+
+    private func waitForBackgroundTurn(_ conversationID: String) async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            backgroundTurnWaiters[conversationID, default: []].append(continuation)
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 8 * 60 * 1_000_000_000)
+                self?.resumeBackgroundWaiters(conversationID)
+            }
+        }
+    }
+
+    private func resumeBackgroundWaiters(_ conversationID: String) {
+        let waiters = backgroundTurnWaiters.removeValue(forKey: conversationID) ?? []
+        waiters.forEach { $0.resume() }
+    }
+
+    private func pollResumeIfReplyGrew(_ conversationID: String, before: String) {
+        Task { @MainActor [weak self] in
+            for _ in 0..<240 {
+                guard let self else { return }
+                if !self.backgroundStreamingIDs.contains(conversationID) { return }
+                let now = await self.fetchAssistantText(for: conversationID)
+                if now.count > before.count {
+                    self.resumeBackgroundWaiters(conversationID)
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            self?.resumeBackgroundWaiters(conversationID)
+        }
+    }
+
     func stopGeneration() async {
         let conversationID = activeConversationID
             ?? activeConfirmation?.conversationID
@@ -2808,7 +3011,14 @@ final class CoworkState: ObservableObject {
         await openConversation(id)
     }
 
-    func onTurnCompleted() async {
+    func onTurnCompleted(conversationID: String? = nil) async {
+        if let conversationID {
+            resumeBackgroundWaiters(conversationID)
+        }
+        let isActiveTurn = conversationID == nil
+            || conversationID == activeConversationID
+            || (activeConversationID == nil && !backgroundStreamingIDs.contains(conversationID ?? ""))
+        guard isActiveTurn else { return }
         isStreaming = false
         activeTurnID = nil
         if let conversationID = activeConversationID {

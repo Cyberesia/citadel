@@ -60,6 +60,12 @@ node_modules/
 *.sublime-project
 *.sublime-workspace
 
+# Cursor / local agent state — never ship to Cyberesia/citadel
+.cursor/
+.cursorignore
+agent-transcripts/
+*.cursorindexingignore
+
 # Logs & temp
 *.log
 tmp/

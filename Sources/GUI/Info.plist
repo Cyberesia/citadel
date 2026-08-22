@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.1.3</string>
+		<string>0.1.4</string>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -35,9 +35,9 @@
 	<string>© 2026 Citadel contributors.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Citadel uses the microphone for voice dictation in Keep. Audio stays on your Mac unless you use a cloud transcription provider.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Citadel uses on-device speech recognition for voice dictation in Keep.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Citadel uses on-device speech recognition for voice dictation in Keep.</string>
 </dict>
 </plist>

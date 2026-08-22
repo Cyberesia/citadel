@@ -228,4 +228,54 @@ enum KeepOSStoreSchema {
     CREATE INDEX IF NOT EXISTS idx_keepos_workflow_steps_wf ON keepos_workflow_steps(workflow_id);
     CREATE INDEX IF NOT EXISTS idx_keepos_memories_content ON keepos_memories(content);
     """
+
+    static let version3 = """
+    ALTER TABLE keepos_runs ADD COLUMN autonomous_json TEXT NOT NULL DEFAULT '{}';
+    ALTER TABLE keepos_tasks ADD COLUMN execution_mode TEXT NOT NULL DEFAULT 'interactive';
+    ALTER TABLE keepos_tasks ADD COLUMN completion_contract_json TEXT NOT NULL DEFAULT '[]';
+    ALTER TABLE keepos_workflows ADD COLUMN definition_json TEXT NOT NULL DEFAULT '{}';
+    ALTER TABLE keepos_workflows ADD COLUMN version INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE keepos_workflows ADD COLUMN source_prompt TEXT NOT NULL DEFAULT '';
+
+    CREATE TABLE IF NOT EXISTS keepos_profiles (
+        id TEXT PRIMARY KEY,
+        agent_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        model_id TEXT,
+        provider_id TEXT,
+        system_instructions TEXT NOT NULL DEFAULT '',
+        memory_scope TEXT NOT NULL DEFAULT 'profile',
+        workspace_path TEXT,
+        skill_ids TEXT NOT NULL DEFAULT '[]',
+        mcp_ids TEXT NOT NULL DEFAULT '[]',
+        fallback_model_id TEXT,
+        created_at REAL NOT NULL,
+        updated_at REAL NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS keepos_ensembles (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        model_ids TEXT NOT NULL DEFAULT '[]',
+        judge_model_id TEXT,
+        synthesis_model_id TEXT,
+        mode TEXT NOT NULL DEFAULT 'synthesis',
+        created_at REAL NOT NULL,
+        updated_at REAL NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS keepos_pipelines (
+        id TEXT PRIMARY KEY,
+        vertical_id TEXT NOT NULL,
+        template_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        stages_json TEXT NOT NULL DEFAULT '[]',
+        created_at REAL NOT NULL,
+        updated_at REAL NOT NULL,
+        run_id TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_keepos_profiles_agent ON keepos_profiles(agent_id);
+    CREATE INDEX IF NOT EXISTS idx_keepos_runs_status ON keepos_runs(status);
+    """
 }

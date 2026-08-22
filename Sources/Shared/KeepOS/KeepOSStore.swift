@@ -30,6 +30,10 @@ public final class KeepOSStore: @unchecked Sendable {
             try database.exec(KeepOSStoreSchema.version2)
             try recordMigration(2)
         }
+        if applied < 3 {
+            try database.exec(KeepOSStoreSchema.version3)
+            try recordMigration(3)
+        }
     }
 
     private func currentSchemaVersion() -> Int {
@@ -181,8 +185,9 @@ public final class KeepOSStore: @unchecked Sendable {
             dependency_ids, complexity, required_capabilities, recommended_agent_id,
             recommended_model_id, assigned_agent_id, routing_explanation, tool_requirements,
             risk_level, verification_method, status, priority, sort_order,
-            conversation_id, run_id, created_at, updated_at, started_at, completed_at
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+            conversation_id, run_id, created_at, updated_at, started_at, completed_at,
+            execution_mode, completion_contract_json
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
         """) { s in
             bindText(s, 1, task.id.uuidString)
             bindText(s, 2, task.goalID?.uuidString)
@@ -210,6 +215,8 @@ public final class KeepOSStore: @unchecked Sendable {
             sqlite3_bind_double(s, 24, task.updatedAt.timeIntervalSince1970)
             bindOptionalDate(s, 25, task.startedAt)
             bindOptionalDate(s, 26, task.completedAt)
+            bindText(s, 27, task.executionMode.rawValue)
+            bindText(s, 28, KeepOSJSON.encode(task.completionContract))
         }
     }
 
@@ -264,8 +271,8 @@ public final class KeepOSStore: @unchecked Sendable {
             id, task_id, goal_id, project_id, agent_id, conversation_id,
             status, started_at, ended_at, summary,
             model_id, verification_status, timeline_json, fortress_snapshot_json,
-            privacy_route, parent_run_id
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+            privacy_route, parent_run_id, autonomous_json
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
         """) { s in
             bindText(s, 1, run.id.uuidString)
             bindText(s, 2, run.taskID?.uuidString)
@@ -283,6 +290,7 @@ public final class KeepOSStore: @unchecked Sendable {
             bindText(s, 14, run.fortressSnapshotJSON)
             bindText(s, 15, run.privacyRoute?.rawValue)
             bindText(s, 16, run.parentRunID?.uuidString)
+            bindText(s, 17, KeepOSJSON.encode(run.autonomous))
         }
     }
 
@@ -315,7 +323,10 @@ public final class KeepOSStore: @unchecked Sendable {
         database.sync {
             queryRuns(sql: """
             SELECT * FROM keepos_runs
-            WHERE status IN ('pending','running','interrupted','recoverable')
+            WHERE status IN (
+                'pending','preparing','autonomous','working','running','waiting',
+                'verifying','gateFailed','needsUser','paused','interrupted','recoverable'
+            )
             ORDER BY started_at DESC;
             """)
         }
@@ -562,8 +573,11 @@ public final class KeepOSStore: @unchecked Sendable {
 
     public func upsertWorkflow(_ workflow: KeepOSWorkflow) throws {
         try database.run("""
-        INSERT OR REPLACE INTO keepos_workflows(id, name, project_id, goal_id, created_at, updated_at)
-        VALUES (?,?,?,?,?,?);
+        INSERT OR REPLACE INTO keepos_workflows(
+            id, name, project_id, goal_id, created_at, updated_at,
+            definition_json, version, source_prompt
+        )
+        VALUES (?,?,?,?,?,?,?,?,?);
         """) { s in
             bindText(s, 1, workflow.id.uuidString)
             bindText(s, 2, workflow.name)
@@ -571,6 +585,9 @@ public final class KeepOSStore: @unchecked Sendable {
             bindText(s, 4, workflow.goalID?.uuidString)
             sqlite3_bind_double(s, 5, workflow.createdAt.timeIntervalSince1970)
             sqlite3_bind_double(s, 6, workflow.updatedAt.timeIntervalSince1970)
+            bindText(s, 7, workflow.definitionJSON)
+            sqlite3_bind_int(s, 8, Int32(workflow.version))
+            bindText(s, 9, workflow.sourcePrompt)
         }
     }
 
@@ -624,6 +641,95 @@ public final class KeepOSStore: @unchecked Sendable {
     public func allThreads() -> [KeepOSThread] {
         database.sync {
             queryThreads(sql: "SELECT * FROM keepos_threads ORDER BY updated_at DESC;")
+        }
+    }
+
+    // MARK: - Profiles
+
+    public func upsertProfile(_ profile: KeepOSAgentProfile) throws {
+        try database.run("""
+        INSERT OR REPLACE INTO keepos_profiles(
+            id, agent_id, name, model_id, provider_id, system_instructions,
+            memory_scope, workspace_path, skill_ids, mcp_ids, fallback_model_id,
+            created_at, updated_at
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+        """) { s in
+            bindText(s, 1, profile.id.uuidString)
+            bindText(s, 2, profile.agentID)
+            bindText(s, 3, profile.name)
+            bindText(s, 4, profile.modelID)
+            bindText(s, 5, profile.providerID)
+            bindText(s, 6, profile.systemInstructions)
+            bindText(s, 7, profile.memoryScope.rawValue)
+            bindText(s, 8, profile.workspacePath)
+            bindText(s, 9, KeepOSJSON.encode(profile.skillIDs))
+            bindText(s, 10, KeepOSJSON.encode(profile.mcpIDs))
+            bindText(s, 11, profile.fallbackModelID)
+            sqlite3_bind_double(s, 12, profile.createdAt.timeIntervalSince1970)
+            sqlite3_bind_double(s, 13, profile.updatedAt.timeIntervalSince1970)
+        }
+    }
+
+    public func deleteProfile(id: UUID) throws {
+        try database.run("DELETE FROM keepos_profiles WHERE id=?;") { s in
+            bindText(s, 1, id.uuidString)
+        }
+    }
+
+    public func allProfiles(agentID: String? = nil) -> [KeepOSAgentProfile] {
+        database.sync {
+            if let agentID {
+                return queryProfiles(sql: "SELECT * FROM keepos_profiles WHERE agent_id=? ORDER BY name ASC;") { s in
+                    self.bindText(s, 1, agentID)
+                }
+            }
+            return queryProfiles(sql: "SELECT * FROM keepos_profiles ORDER BY name ASC;")
+        }
+    }
+
+    public func upsertEnsemble(_ ensemble: KeepOSEnsemble) throws {
+        try database.run("""
+        INSERT OR REPLACE INTO keepos_ensembles(
+            id, name, model_ids, judge_model_id, synthesis_model_id, mode, created_at, updated_at
+        ) VALUES (?,?,?,?,?,?,?,?);
+        """) { s in
+            bindText(s, 1, ensemble.id.uuidString)
+            bindText(s, 2, ensemble.name)
+            bindText(s, 3, KeepOSJSON.encode(ensemble.modelIDs))
+            bindText(s, 4, ensemble.judgeModelID)
+            bindText(s, 5, ensemble.synthesisModelID)
+            bindText(s, 6, ensemble.mode.rawValue)
+            sqlite3_bind_double(s, 7, ensemble.createdAt.timeIntervalSince1970)
+            sqlite3_bind_double(s, 8, ensemble.updatedAt.timeIntervalSince1970)
+        }
+    }
+
+    public func allEnsembles() -> [KeepOSEnsemble] {
+        database.sync {
+            queryEnsembles(sql: "SELECT * FROM keepos_ensembles ORDER BY updated_at DESC;")
+        }
+    }
+
+    public func upsertPipeline(_ pipeline: KeepOSPipelineRun) throws {
+        try database.run("""
+        INSERT OR REPLACE INTO keepos_pipelines(
+            id, vertical_id, template_id, title, stages_json, created_at, updated_at, run_id
+        ) VALUES (?,?,?,?,?,?,?,?);
+        """) { s in
+            bindText(s, 1, pipeline.id.uuidString)
+            bindText(s, 2, pipeline.verticalID)
+            bindText(s, 3, pipeline.templateID)
+            bindText(s, 4, pipeline.title)
+            bindText(s, 5, KeepOSJSON.encode(pipeline.stages))
+            sqlite3_bind_double(s, 6, pipeline.createdAt.timeIntervalSince1970)
+            sqlite3_bind_double(s, 7, pipeline.updatedAt.timeIntervalSince1970)
+            bindText(s, 8, pipeline.runID?.uuidString)
+        }
+    }
+
+    public func allPipelines() -> [KeepOSPipelineRun] {
+        database.sync {
+            queryPipelines(sql: "SELECT * FROM keepos_pipelines ORDER BY updated_at DESC;")
         }
     }
 
@@ -698,6 +804,7 @@ public final class KeepOSStore: @unchecked Sendable {
         bind?(statement)
         while sqlite3_step(statement) == SQLITE_ROW {
             guard let id = uuidCol(statement, 0) else { continue }
+            let cols = sqlite3_column_count(statement)
             let depStrings: [String] = decodeStringArray(col(statement, 7))
             let caps: [KeepOSAgentCapability] = decodeStringArray(col(statement, 9))
                 .compactMap { KeepOSAgentCapability(rawValue: $0) }
@@ -727,7 +834,14 @@ public final class KeepOSStore: @unchecked Sendable {
                 createdAt: dateCol(statement, 22) ?? Date(),
                 updatedAt: dateCol(statement, 23) ?? Date(),
                 startedAt: dateCol(statement, 24),
-                completedAt: dateCol(statement, 25)
+                completedAt: dateCol(statement, 25),
+                executionMode: KeepOSExecutionMode(
+                    rawValue: cols > 26 ? (stringCol(statement, 26) ?? "") : ""
+                ) ?? .interactive,
+                completionContract: KeepOSJSON.decode(
+                    [KeepOSContractItem].self,
+                    from: cols > 27 ? stringCol(statement, 27) : nil
+                ) ?? []
             )
             results.append(task)
         }
@@ -767,7 +881,11 @@ public final class KeepOSStore: @unchecked Sendable {
                 privacyRoute: cols > 14
                     ? KeepOSPrivacyRoute(rawValue: stringCol(statement, 14) ?? "")
                     : nil,
-                parentRunID: cols > 15 ? uuidCol(statement, 15) : nil
+                parentRunID: cols > 15 ? uuidCol(statement, 15) : nil,
+                autonomous: KeepOSJSON.decode(
+                    KeepOSAutonomousPayload.self,
+                    from: cols > 16 ? stringCol(statement, 16) : nil
+                ) ?? KeepOSAutonomousPayload()
             ))
         }
         return results
@@ -922,13 +1040,17 @@ public final class KeepOSStore: @unchecked Sendable {
         bind?(statement)
         while sqlite3_step(statement) == SQLITE_ROW {
             guard let id = uuidCol(statement, 0) else { continue }
+            let cols = sqlite3_column_count(statement)
             results.append(KeepOSWorkflow(
                 id: id,
                 name: stringCol(statement, 1) ?? "",
                 projectID: uuidCol(statement, 2),
                 goalID: uuidCol(statement, 3),
                 createdAt: dateCol(statement, 4) ?? Date(),
-                updatedAt: dateCol(statement, 5) ?? Date()
+                updatedAt: dateCol(statement, 5) ?? Date(),
+                definitionJSON: cols > 6 ? (stringCol(statement, 6) ?? "{}") : "{}",
+                version: cols > 7 ? Int(sqlite3_column_int(statement, 7)) : 1,
+                sourcePrompt: cols > 8 ? (stringCol(statement, 8) ?? "") : ""
             ))
         }
         return results
@@ -1020,5 +1142,76 @@ public final class KeepOSStore: @unchecked Sendable {
 
     private func decodeStringArray(_ json: String?) -> [String] {
         KeepOSJSON.decode([String].self, from: json) ?? []
+    }
+
+    private func queryProfiles(sql: String, bind: ((OpaquePointer?) -> Void)? = nil) -> [KeepOSAgentProfile] {
+        var results: [KeepOSAgentProfile] = []
+        var statement: OpaquePointer?
+        defer { if statement != nil { sqlite3_finalize(statement) } }
+        guard sqlite3_prepare_v2(database.db, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+        bind?(statement)
+        while sqlite3_step(statement) == SQLITE_ROW {
+            guard let id = uuidCol(statement, 0) else { continue }
+            results.append(KeepOSAgentProfile(
+                id: id,
+                agentID: stringCol(statement, 1) ?? "",
+                name: stringCol(statement, 2) ?? "",
+                modelID: stringCol(statement, 3),
+                providerID: stringCol(statement, 4),
+                systemInstructions: stringCol(statement, 5) ?? "",
+                memoryScope: KeepOSMemoryScope(rawValue: stringCol(statement, 6) ?? "") ?? .profile,
+                workspacePath: stringCol(statement, 7),
+                skillIDs: decodeStringArray(col(statement, 8)),
+                mcpIDs: decodeStringArray(col(statement, 9)),
+                fallbackModelID: stringCol(statement, 10),
+                createdAt: dateCol(statement, 11) ?? Date(),
+                updatedAt: dateCol(statement, 12) ?? Date()
+            ))
+        }
+        return results
+    }
+
+    private func queryEnsembles(sql: String, bind: ((OpaquePointer?) -> Void)? = nil) -> [KeepOSEnsemble] {
+        var results: [KeepOSEnsemble] = []
+        var statement: OpaquePointer?
+        defer { if statement != nil { sqlite3_finalize(statement) } }
+        guard sqlite3_prepare_v2(database.db, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+        bind?(statement)
+        while sqlite3_step(statement) == SQLITE_ROW {
+            guard let id = uuidCol(statement, 0) else { continue }
+            results.append(KeepOSEnsemble(
+                id: id,
+                name: stringCol(statement, 1) ?? "",
+                modelIDs: decodeStringArray(col(statement, 2)),
+                judgeModelID: stringCol(statement, 3),
+                synthesisModelID: stringCol(statement, 4),
+                mode: KeepOSEnsembleMode(rawValue: stringCol(statement, 5) ?? "") ?? .synthesis,
+                createdAt: dateCol(statement, 6) ?? Date(),
+                updatedAt: dateCol(statement, 7) ?? Date()
+            ))
+        }
+        return results
+    }
+
+    private func queryPipelines(sql: String, bind: ((OpaquePointer?) -> Void)? = nil) -> [KeepOSPipelineRun] {
+        var results: [KeepOSPipelineRun] = []
+        var statement: OpaquePointer?
+        defer { if statement != nil { sqlite3_finalize(statement) } }
+        guard sqlite3_prepare_v2(database.db, sql, -1, &statement, nil) == SQLITE_OK else { return [] }
+        bind?(statement)
+        while sqlite3_step(statement) == SQLITE_ROW {
+            guard let id = uuidCol(statement, 0) else { continue }
+            results.append(KeepOSPipelineRun(
+                id: id,
+                verticalID: stringCol(statement, 1) ?? "",
+                templateID: stringCol(statement, 2) ?? "",
+                title: stringCol(statement, 3) ?? "",
+                stages: KeepOSJSON.decode([KeepOSPipelineStage].self, from: stringCol(statement, 4)) ?? [],
+                createdAt: dateCol(statement, 5) ?? Date(),
+                updatedAt: dateCol(statement, 6) ?? Date(),
+                runID: uuidCol(statement, 7)
+            ))
+        }
+        return results
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CoworkConversationView: View {
     @EnvironmentObject var cowork: CoworkState
+    @EnvironmentObject var keepOS: KeepOSState
     @State private var composerText = ""
     @State private var isRenamingTitle = false
     @State private var renameDraft = ""
@@ -82,7 +83,7 @@ struct CoworkConversationView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Button {
-                cowork.closeConversation()
+                keepOS.leaveConversation()
             } label: {
                 Label(L10n.back, systemImage: "chevron.left")
                     .font(.ps(12, weight: .semibold))
@@ -121,6 +122,7 @@ struct CoworkConversationView: View {
             .menuStyle(.borderlessButton)
 
             CoworkSessionModelMenu()
+            KeepOSProfileChip()
             CoworkAssistantPicker()
             CoworkAgentModePicker()
             CoworkSkillsPicker()

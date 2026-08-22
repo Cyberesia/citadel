@@ -9,7 +9,7 @@ public enum AppConstants {
     public static let ipcMachServiceName = "group.com.citadel.firewall.ipc"
     public static let appGroup = "group.com.citadel.firewall"
     public static let teamID = "group"
-    public static let version = "0.1.2"
+    public static let version = "0.1.4"
     public static let githubOwner = "Cyberesia"
     public static let githubRepo = "citadel"
     public static var githubReleasesURL: URL {

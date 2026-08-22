@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 /// Murmura-style MLX model manager: curated list, download, delete, pick active model.
 struct CoworkMLXModelManagerContent: View {
@@ -8,6 +9,7 @@ struct CoworkMLXModelManagerContent: View {
 
     @State private var searchQuery = ""
     @State private var deleteConfirmRepo: String?
+    @State private var hfTokenDraft = ""
     var onDismiss: () -> Void = {}
 
     private var filteredModels: [CoworkMLXModelInfo] {
@@ -34,9 +36,41 @@ struct CoworkMLXModelManagerContent: View {
                 .foregroundStyle(PrismTheme.textTertiary)
 
             if let err = library.downloadError {
-                Text(err)
-                    .font(.ps(10))
-                    .foregroundStyle(PrismTheme.signalDeny)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(err)
+                        .font(.ps(10))
+                        .foregroundStyle(PrismTheme.signalDeny)
+                        .fixedSize(horizontal: false, vertical: true)
+                    SecureField(L10n.huggingFaceTokenPlaceholder, text: $hfTokenDraft)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.ps(11, design: .monospaced))
+                    HStack(spacing: 8) {
+                        if let repo = library.lastFailedRepoID {
+                            Button(L10n.forgeReviewModelLicense) {
+                                if let url = URL(string: "https://huggingface.co/\(repo)") {
+                                    NSWorkspace.shared.open(url)
+                                }
+                            }
+                            .buttonStyle(PrismHandButtonStyle(kind: .compact))
+                        }
+                        Button(L10n.huggingFaceCreateToken) {
+                            if let url = URL(string: L10n.huggingFaceTokenSettingsURL) {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                        .buttonStyle(PrismHandButtonStyle(kind: .compact))
+                        Button(L10n.huggingFaceSaveAndRetry) {
+                            let trimmed = hfTokenDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !trimmed.isEmpty {
+                                try? CoworkHuggingFaceTokenStore.saveUserToken(trimmed)
+                            }
+                            if let repo = library.lastFailedRepoID {
+                                library.startDownload(repoID: repo)
+                            }
+                        }
+                        .buttonStyle(PrismHandButtonStyle(kind: .compact))
+                    }
+                }
             }
 
             TextField(L10n.searchModels, text: $searchQuery)

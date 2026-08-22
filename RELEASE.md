@@ -38,8 +38,8 @@ security find-identity -v -p codesigning
 ## Direct release
 
 ```bash
-export VERSION=0.1.2
-export BUILD_NUMBER=3
+export VERSION=0.1.4
+export BUILD_NUMBER=5
 # TEAM_ID is read from Scripts/signing.local.env
 # Optional — resolved automatically from the keychain if unset:
 # export CODESIGN_IDENTITY="Developer ID Application: Your Org (YOUR_TEAM_ID)"
@@ -181,7 +181,7 @@ git remote add cyberesia https://github.com/Cyberesia/citadel.git   # if missing
 After tagging and building the notarized DMG:
 
 ```bash
-VERSION=0.1.2 BUILD_NUMBER=3 ./Scripts/package-direct.sh
+VERSION=0.1.4 BUILD_NUMBER=5 ./Scripts/package-direct.sh
 
 # Squash the release tree onto main (one commit per version), then tag:
 git checkout "$VERSION_TREE_SHA" -- .

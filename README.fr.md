@@ -51,6 +51,7 @@ Vous gardez le contrôle — sur votre Mac, à vos conditions.
 - [✨ Fonctionnalités](#-fonctionnalités)
   - [Fortress : votre gardien réseau](#fortress--votre-gardien-réseau)
   - [Keep : des agents derrière les murs](#keep--des-agents-derrière-les-murs)
+  - [Forge : créer avec l’IA locale](#forge--créer-avec-lia-locale)
   - [Prism : une interface qui s’efface](#prism--une-interface-qui-sefface)
   - [Confiance : la confidentialité par l’architecture](#confiance--la-confidentialité-par-larchitecture)
 - [📥 Installer Citadel](#-installer-citadel)
@@ -77,7 +78,7 @@ Vous gardez le contrôle — sur votre Mac, à vos conditions.
 
 Citadel est une application macOS dans la barre de menus qui combine un pare-feu applicatif natif, un espace de travail complet pour agents IA, et un design system sombre en verre — pensé pour celles et ceux qui veulent **visibilité et contrôle** sans renoncer aux outils agents modernes.
 
-Fortress surveille le réseau. Keep est l’endroit où des agents IA locaux et cloud aident pour fichiers, code et tâches — en privé sur votre Mac. Prism est la coque qui relie le tout : toile ambient, présence dans la barre de menus, et compagnon de bureau si vous le souhaitez.
+Fortress surveille le réseau. Keep est l’endroit où des agents IA locaux et cloud aident pour fichiers, code et tâches — en privé sur votre Mac. Forge crée images, vidéo, son et récits avec l’IA locale. Prism est la coque qui relie le tout : toile ambient, présence dans la barre de menus, et compagnon de bureau si vous le souhaitez.
 
 Que vous durcissiez une machine de travail ou fassiez tourner des agents sur l’appareil, Citadel est conçu pour être **ouvert, inspectable, et vôtre**. Le projet est en développement actif ; retours et issues sont les bienvenus.
 
@@ -103,7 +104,7 @@ Les outils de sécurité et les clients IA vivent souvent dans des mondes sépar
 
 **Citadel change la donne.**
 
-Citadel traite **visibilité réseau** et **travail agent** comme une seule surface : Fortress applique la politique, Keep exécute les agents, et Prism garde l’expérience calme. Humains et agents partagent les mêmes murs.
+Citadel traite **visibilité réseau**, **travail agent** et **création média locale** comme une seule surface : Fortress applique la politique, Keep exécute les agents, Forge crée les médias, et Prism garde l’expérience calme.
 
 ### Fortress : votre gardien réseau
 
@@ -140,6 +141,22 @@ Vos agents tournent dans Citadel — modèles locaux, cloud BYOK, outils MCP, é
 ![Keep Demander — modèles locaux, MCP, skills et outils workspace](docs/assets/fr/keep-sessions.png)
 
 ![Keep Agents — orchestrer Claude Code, Codex, Gemini et autres CLI](docs/assets/fr/keep-agents.png)
+
+[![][back-to-top]](#readme-top)
+
+<br/>
+
+### Forge : créer avec l’IA locale
+
+Forge est l’atelier local de Citadel pour l’image, la vidéo, le son et les récits — dans la même fenêtre que Fortress et Keep.
+
+- **Studio** — prompt, références, et contrôles pilotés par les capacités du modèle
+- **Auteur** — transformer une chanson ou une idée en un plan de découpage éditable et calé
+- **Édition** — retake, resynchronisation, recast, repeindre et étendre, sans détruire la source
+- **Modèles** — installer des modèles locaux ; Prêt signifie fichiers *et* runtime vérifié
+- **File d’attente** — tâches annulables, récupération après interruption
+
+La génération d’images sur l’appareil utilise **SDXL Turbo** via mlx-swift Citadel. La vidéo utilise **LTX-2.5** (mlx-serve) avec **LTX-2.3 Distilled** en repli. H3, MiniMax Music 3, ACE-Step et MuseTalk Re-lipsync sont des familles du catalogue, avec Install, variantes et avertissements matériel. Voir [docs/forge.fr.md](docs/forge.fr.md).
 
 [![][back-to-top]](#readme-top)
 
@@ -279,6 +296,7 @@ Indicateurs utiles pour le développement et la CI :
 | `SKIP_COWORKCORE` | Non | Ignorer le téléchargement/build AionCore | `SKIP_COWORKCORE=1` |
 | `CITADEL_DEMO` | Non | Activer les données de démo (état app) | `CITADEL_DEMO=1` |
 | `CITADEL_FORTRESS_DEMO` | Non | Trafic Fortress synthétique | `CITADEL_FORTRESS_DEMO=1` |
+| `CITADEL_FORGE_DEMO` | Non | Activer les fournisseurs média de démo Forge (développement) | `CITADEL_FORGE_DEMO=1` |
 | `COWORKCORE_LOCAL_BINARY` | Non | Utiliser un binaire CoworkCore local | `/chemin/vers/aioncore` |
 
 [![][back-to-top]](#readme-top)
@@ -482,7 +500,7 @@ Mentions tierces et crédits d’inspiration : [NOTICES.md](./NOTICES.md) · [AT
 [aioncore-link]: https://github.com/iOfficeAI/AionCore
 [aionui-link]: https://github.com/iOfficeAI/AionUi
 [attributions-link]: ./ATTRIBUTIONS.md
-[changelog-link]: ./CHANGELOG.md
+[changelog-link]: ./CHANGELOG.fr.md
 [github-action-test-link]: https://github.com/cyberesia/citadel/actions
 [github-action-test-shield]: https://img.shields.io/github/actions/workflow/status/cyberesia/citadel/test.yml?label=test&labelColor=151515&logo=githubactions&logoColor=white&style=flat-square
 [github-contributors-link]: https://github.com/cyberesia/citadel/graphs/contributors

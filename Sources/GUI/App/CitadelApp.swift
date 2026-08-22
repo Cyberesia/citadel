@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let state = AppState()
     let cowork = CoworkState()
     let keepOS = KeepOSState()
+    let forge = ForgeState()
     let fortress = FortressViewModel()
     let shellRouter = CitadelShellRouter()
     var menubar: MenubarController!
@@ -29,7 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         fortress.bind(appState: state)
-        windowManager = WindowManager(state: state, cowork: cowork, keepOS: keepOS, fortress: fortress, router: shellRouter)
+        windowManager = WindowManager(state: state, cowork: cowork, keepOS: keepOS, forge: forge, fortress: fortress, router: shellRouter)
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            return
+        }
         menubar = MenubarController(state: state, windows: windowManager, cowork: cowork)
         menubar.install()
         keepOS.bind(cowork: cowork, appState: state)
@@ -60,6 +64,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         state.purgeSessionRulesOnQuit()
+        Task { @MainActor in
+            await forge.shutdown()
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
