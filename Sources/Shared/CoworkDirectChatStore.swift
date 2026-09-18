@@ -66,7 +66,8 @@ enum CoworkDirectChatStore {
                 localID: entry.id,
                 conversationID: entry.conversationID,
                 position: entry.position,
-                text: entry.text
+                text: entry.text,
+                createdAt: entry.createdAt
             )
         }
     }
@@ -86,21 +87,28 @@ enum CoworkDirectChatStore {
         return result
     }
 
-    /// Server page first, then any local-only direct-chat turns (by msg id).
+    /// Server page first, then local-only direct-chat turns.
+    /// Skip local copies that already exist on the server (different IDs, same user text).
     static func merge(server: [CoworkMessage], local: [CoworkMessage]) -> [CoworkMessage] {
-        var seen = Set(server.compactMap { $0.msgID ?? $0.id })
+        var seenIDs = Set(server.compactMap { $0.msgID ?? $0.id })
+        var seenFingerprints = Set(server.map(fingerprint))
         var merged = server
         for message in local {
             let id = message.msgID ?? message.id
-            guard let id else {
-                merged.append(message)
-                continue
-            }
-            if seen.contains(id) { continue }
-            seen.insert(id)
+            if let id, seenIDs.contains(id) { continue }
+            let key = fingerprint(message)
+            if seenFingerprints.contains(key) { continue }
+            if let id { seenIDs.insert(id) }
+            seenFingerprints.insert(key)
             merged.append(message)
         }
         return merged
+    }
+
+    private static func fingerprint(_ message: CoworkMessage) -> String {
+        let role = message.isUser ? "user" : (message.position ?? "left")
+        let text = message.textBody.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "\(role)|\(text)"
     }
 
     private static func fileURL(for conversationID: String) -> URL? {

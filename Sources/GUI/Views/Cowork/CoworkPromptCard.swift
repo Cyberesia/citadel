@@ -59,7 +59,8 @@ struct CoworkPromptCard: View {
             CoworkChatComposer(
                 text: $cowork.promptText,
                 placeholder: L10n.messagePlaceholder,
-                isEnabled: canType,
+                isEnabled: cowork.coreStatus == .running,
+                canSubmit: !isGenerating,
                 minHeight: 88,
                 maxHeight: 180,
                 focusRequest: cowork.composerFocusGeneration,
@@ -122,8 +123,8 @@ struct CoworkPromptCard: View {
         }
     }
 
-    private var canType: Bool {
-        !cowork.isSending
+    private var isGenerating: Bool {
+        cowork.isSending || cowork.isStreaming
     }
 
     private func toggleVoice() async {

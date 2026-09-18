@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-09-18
+
+Keep **Ask** direct chat (Ollama + MLX) is reliable again: local models no longer spiral in fake “thinking”, answers render cleanly, **Stop** actually cancels the stream, and the thread stays pinned above the composer without duplicate first messages.
+
+### Fixed
+
+- **Ollama `think` mode** — enabled only for models that support it (Qwen3, DeepSeek-R1, `reasoning`, etc.); Gemma and other chat models no longer hit HTTP 400 or loop in self-talk.
+- **Thinking dumped into the answer** — reasoning stays in the thinking card; the bubble gets a best-effort final quote/draft, not the full trace (`*Actually, I'll go with:* …`).
+- **Stop during direct chat** — **Stop** in the composer cancels in-flight Ollama `/api/chat` streams (not only CoworkCore WebSocket turns).
+- **Send while streaming** — you can keep typing, but **Send** / Return are disabled until the stream ends.
+- **Flattened markdown** — normalizes glued list headings (`**1. Title****2. Title**`) and renders chat answers block-by-block.
+- **Chat layout** — transcript is oldest → newest and **anchored to the bottom** above the composer (no messages stacking at the top).
+- **Duplicate first message** — merge dedupes same-role/same-text when local UUID and server ID differ; CoworkCore/MLX paths no longer persist a premature local stamp that reorders on reload.
+- **Qwen MLX** — implicit-thinking split no longer swallows the first assistant reply into the reasoning card.
+
 ## [0.1.4] - 2026-08-22
 
 Citadel’s third product surface: **Forge** ships next to Fortress and Keep. KeepOS grows from Mission Control into control-room, research, and vertical pipelines. Hugging Face installs and Studio Generate are wired to real model limits.
@@ -78,7 +93,8 @@ Citadel’s third product surface: **Forge** ships next to Fortress and Keep. Ke
 - Initial public release: Fortress firewall, Keep agents, Prism UI.
 - Open-source README (EN/FR), documentation scaffold, and release guide.
 
-[Unreleased]: https://github.com/Cyberesia/citadel/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/Cyberesia/citadel/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/Cyberesia/citadel/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/Cyberesia/citadel/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/Cyberesia/citadel/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Cyberesia/citadel/compare/v0.1.1...v0.1.2

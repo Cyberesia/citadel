@@ -51,36 +51,56 @@ struct CoworkComposerToolbar: View {
 
     @ViewBuilder
     private var sendButton: some View {
-        let hasText = !cowork.promptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let enabled = hasText && !cowork.isSending
-        Button {
-            Task {
-                switch target {
-                case .home: await cowork.sendFromHome()
-                case .composer: break
+        if cowork.isStreaming {
+            Button {
+                Task { await cowork.stopGeneration() }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(L10n.stop)
+                        .font(.ps(11, weight: .bold))
+                    Image(systemName: "stop.fill")
+                        .font(.ps(11, weight: .bold))
                 }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(PrismTheme.accentGradient))
             }
-        } label: {
-            HStack(spacing: 6) {
-                Text(L10n.send)
-                    .font(.ps(11, weight: .bold))
-                Image(systemName: "arrow.up")
-                    .font(.ps(11, weight: .bold))
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(
-                Capsule().fill(
-                    enabled ? PrismTheme.accentGradient : LinearGradient(
-                        colors: [PrismTheme.surfaceMuted, PrismTheme.surfaceMuted],
-                        startPoint: .top, endPoint: .bottom
+            .buttonStyle(PrismHandButtonStyle())
+            .help(L10n.stop)
+        } else {
+            let hasText = !cowork.promptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let enabled = hasText && !cowork.isSending
+            Button {
+                Task {
+                    switch target {
+                    case .home: await cowork.sendFromHome()
+                    case .composer: break
+                    }
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(L10n.send)
+                        .font(.ps(11, weight: .bold))
+                    Image(systemName: "arrow.up")
+                        .font(.ps(11, weight: .bold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule().fill(
+                        enabled ? PrismTheme.accentGradient : LinearGradient(
+                            colors: [PrismTheme.surfaceMuted, PrismTheme.surfaceMuted],
+                            startPoint: .top, endPoint: .bottom
+                        )
                     )
                 )
-            )
+            }
+            .buttonStyle(PrismHandButtonStyle())
+            .disabled(!enabled)
+            .help("Send message (Return in the text field)")
         }
-        .buttonStyle(PrismHandButtonStyle())
-        .help("Send message (Return in the text field)")
     }
 }
 

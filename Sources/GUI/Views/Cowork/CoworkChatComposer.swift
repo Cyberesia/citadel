@@ -9,6 +9,8 @@ struct CoworkChatComposer: View {
     @Binding var text: String
     var placeholder: String
     var isEnabled: Bool = true
+    /// When false, Return does not send (generation in progress) but typing stays enabled.
+    var canSubmit: Bool = true
     var minHeight: CGFloat = 36
     var maxHeight: CGFloat = 96
     var focusRequest: Int = 0
@@ -25,6 +27,7 @@ struct CoworkChatComposer: View {
                 text: $text,
                 font: composerFont,
                 isEnabled: isEnabled,
+                canSubmit: canSubmit,
                 colorScheme: colorScheme,
                 caretColor: .prismAccentCaret,
                 selectionColor: NSColor.prismAccentCaret.withAlphaComponent(0.22),
@@ -33,7 +36,6 @@ struct CoworkChatComposer: View {
                 onDropFileURLs: onDropFileURLs,
                 onSubmit: onSubmit
             )
-            .frame(minHeight: minHeight, maxHeight: maxHeight)
 
             if text.isEmpty && !isFocused {
                 Text(placeholder)
@@ -44,5 +46,6 @@ struct CoworkChatComposer: View {
                     .allowsHitTesting(false)
             }
         }
+        .frame(minHeight: minHeight, maxHeight: maxHeight)
     }
 }

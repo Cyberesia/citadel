@@ -30,14 +30,30 @@ enum CoworkOllamaChatStream {
         let done: Bool?
     }
 
-    /// Streams assistant deltas. Thinking chunks are wrapped in `<think>` tags.
+    /// Ollama `think: true` only works on reasoning-tuned models; Gemma/Llama return HTTP 400.
+    static func modelSupportsThinking(_ model: String) -> Bool {
+        let m = model.lowercased()
+        if m.contains("gemma") || m.contains("phi") || m.contains("tinyllama") { return false }
+        if m.contains("llama") && !m.contains("reasoning") { return false }
+        if m.contains("mistral") && !m.contains("reasoning") { return false }
+        return m.contains("qwen3")
+            || m.contains("deepseek-r1")
+            || m.contains("deepseek-reasoner")
+            || m.contains("reasoning")
+            || m.contains(":thinking")
+            || m.contains("-think")
+    }
+
+    /// Streams assistant deltas. Thinking chunks are wrapped in `<think>` tags when enabled.
     static func streamResponse(
         baseURL: String,
         model: String,
         messages: [(role: String, content: String)],
         systemPrompt: String?,
+        useThinking: Bool = true,
         onDelta: @escaping @MainActor (String) -> Void
     ) async throws {
+        let thinkEnabled = useThinking && modelSupportsThinking(model)
         let root = try nativeRootURL(from: baseURL)
         let chatURL = root.appendingPathComponent("api").appendingPathComponent("chat")
 
@@ -50,7 +66,7 @@ enum CoworkOllamaChatStream {
             model: model,
             messages: composed,
             stream: true,
-            think: true,
+            think: thinkEnabled ? true : nil,
             options: ["num_ctx": 32_768]
         )
         var request = URLRequest(url: chatURL)
@@ -76,7 +92,7 @@ enum CoworkOllamaChatStream {
                   let packet = try? JSONDecoder().decode(StreamPacket.self, from: data)
             else { continue }
 
-            if let thinking = packet.message?.thinking, !thinking.isEmpty {
+            if thinkEnabled, let thinking = packet.message?.thinking, !thinking.isEmpty {
                 if !reasoningTagOpen {
                     await onDelta("<think>")
                     reasoningTagOpen = true

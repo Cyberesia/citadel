@@ -196,44 +196,48 @@ struct CoworkConversationView: View {
     }
 
     private var chatColumn: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    if cowork.hasMoreMessages {
-                        HStack {
-                            Spacer()
-                            Button {
-                                Task { await cowork.loadOlderMessages() }
-                            } label: {
-                                Label(L10n.loadEarlierMessages, systemImage: "arrow.up.circle")
-                                    .font(.ps(10, weight: .semibold))
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 12) {
+                        if cowork.hasMoreMessages {
+                            HStack {
+                                Spacer()
+                                Button {
+                                    Task { await cowork.loadOlderMessages() }
+                                } label: {
+                                    Label(L10n.loadEarlierMessages, systemImage: "arrow.up.circle")
+                                        .font(.ps(10, weight: .semibold))
+                                }
+                                .buttonStyle(PrismHandButtonStyle())
+                                Spacer()
                             }
-                            .buttonStyle(PrismHandButtonStyle())
-                            Spacer()
+                        }
+                        ForEach(displayMessages, id: \.stableID) { message in
+                            messageView(message)
+                                .id(message.stableID)
+                        }
+                        ForEach(liveOnlyToolIDs, id: \.self) { msgID in
+                            ForEach(cowork.liveToolCalls[msgID] ?? []) { tool in
+                                CoworkToolCallBubble(tool: tool)
+                            }
+                            .id("livetool-\(msgID)")
+                        }
+                        ForEach(streamingOnlyIDs, id: \.self) { msgID in
+                            streamBubble(msgID: msgID)
+                                .id("stream-\(msgID)")
                         }
                     }
-                    ForEach(displayMessages, id: \.stableID) { message in
-                        messageView(message)
-                            .id(message.stableID)
-                    }
-                    ForEach(liveOnlyToolIDs, id: \.self) { msgID in
-                        ForEach(cowork.liveToolCalls[msgID] ?? []) { tool in
-                            CoworkToolCallBubble(tool: tool)
-                        }
-                        .id("livetool-\(msgID)")
-                    }
-                    ForEach(streamingOnlyIDs, id: \.self) { msgID in
-                        streamBubble(msgID: msgID)
-                            .id("stream-\(msgID)")
-                    }
+                    .padding(16)
+                    .frame(minHeight: geo.size.height, alignment: .bottom)
                 }
-                .padding(16)
-            }
-            .onChange(of: displayMessages.count) { _ in
-                scrollToBottom(proxy: proxy)
-            }
-            .onChange(of: cowork.streamTick) { _ in
-                scrollToBottom(proxy: proxy)
+                .onAppear { scrollToBottom(proxy: proxy) }
+                .onChange(of: displayMessages.count) { _ in
+                    scrollToBottom(proxy: proxy)
+                }
+                .onChange(of: cowork.streamTick) { _ in
+                    scrollToBottom(proxy: proxy)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -264,7 +268,7 @@ struct CoworkConversationView: View {
     }
 
     private var displayMessages: [CoworkMessage] {
-        cowork.messages.filter { message in
+        CoworkState.chronologicalMessages(cowork.messages.filter { message in
             if message.isTips || message.hidden == true { return false }
             if let msgID = message.msgID,
                cowork.isStreaming,
@@ -281,7 +285,7 @@ struct CoworkConversationView: View {
                     || message.type == "text"
             }
             return !message.textBody.isEmpty || message.type == "text"
-        }
+        })
     }
 
     @ViewBuilder

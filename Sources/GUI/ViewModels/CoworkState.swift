@@ -229,6 +229,8 @@ final class CoworkState: ObservableObject {
     /// Murmura-style answer typewriter: pending chars drain into `liveStreamSegments` at 4/7ms.
     private var answerTypewriterQueues: [String: String] = [:]
     private var answerTypewriterTasks: [String: Task<Void, Never>] = [:]
+    /// Cancels in-flight Ollama `/api/chat` streams (`stopGeneration` cannot reach CoworkCore for these).
+    private var directChatStreamTask: Task<Void, Error>?
 
     init() {
         lifecycle.$status
@@ -967,12 +969,15 @@ final class CoworkState: ObservableObject {
         var prior = Array(history.dropLast())
         prior.append((role: "user", content: trimmed))
 
-        do {
+        let useThinking = CoworkOllamaChatStream.modelSupportsThinking(model)
+        let streamTask = Task<Void, Error> { [weak self] in
+            guard let self else { return }
             try await CoworkOllamaChatStream.streamResponse(
                 baseURL: provider.baseURL,
                 model: model,
                 messages: prior,
-                systemPrompt: L10n.chatOnlyPresetContext
+                systemPrompt: L10n.chatOnlyPresetContext,
+                useThinking: useThinking
             ) { [weak self] delta in
                 guard let self else { return }
                 // Murmura: coalesce before parser/UI so 27B doesn’t reparse markdown every token.
@@ -984,16 +989,24 @@ final class CoworkState: ObservableObject {
                     self?.applyStreamTextChunk(msgID: msgID, chunk: merged)
                 }
             }
+        }
+        directChatStreamTask = streamTask
+
+        do {
+            try await streamTask.value
         } catch {
             await streamCoalescer.flush(msgID: msgID) { [weak self] merged in
                 self?.applyStreamTextChunk(msgID: msgID, chunk: merged)
             }
             finalizeDirectOllamaTurn(msgID: msgID, conversationID: conversationID)
+            directChatStreamTask = nil
             isStreaming = false
             activeTurnID = nil
+            if error is CancellationError || Task.isCancelled { return }
             throw error
         }
 
+        directChatStreamTask = nil
         await streamCoalescer.flush(msgID: msgID) { [weak self] merged in
             self?.applyStreamTextChunk(msgID: msgID, chunk: merged)
         }
@@ -1027,10 +1040,12 @@ final class CoworkState: ObservableObject {
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
         // Some Ollama reasoning models emit the entire reply on the thinking channel.
-        // Promote a best-effort final reply so the bubble does not vanish.
+        // Promote a best-effort final reply — never dump the full reasoning trace into the bubble.
         if answer.isEmpty, !thinking.isEmpty {
-            answer = Self.extractLikelyFinalReply(from: thinking) ?? thinking
-            if var segment = liveStreamSegments[msgID] {
+            answer = Self.extractLikelyFinalReply(from: thinking)
+                ?? Self.extractLastQuotedDraft(from: thinking)
+                ?? ""
+            if !answer.isEmpty, var segment = liveStreamSegments[msgID] {
                 segment.answer = answer
                 liveStreamSegments[msgID] = segment
             }
@@ -1072,6 +1087,9 @@ final class CoworkState: ObservableObject {
             "I'll output this refined version",
             "Final plan:",
             "Final answer:",
+            "Okay, I will write:",
+            "Actually, I'll go with:",
+            "Let's just say:",
         ]
         let lower = thinking.lowercased()
         var bestEnd: String.Index?
@@ -1082,13 +1100,37 @@ final class CoworkState: ObservableObject {
                 }
             }
         }
-        guard let bestEnd else { return nil }
+        guard let bestEnd else { return extractLastQuotedDraft(from: thinking) }
+        if let quoted = extractLastQuotedDraft(from: String(thinking[bestEnd...])) {
+            return quoted
+        }
         if let blank = thinking.range(of: "\n\n", range: bestEnd..<thinking.endIndex) {
             let candidate = String(thinking[blank.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-            if candidate.count >= 40 { return candidate }
+            if candidate.count >= 12 { return candidate }
         }
         let tail = String(thinking[bestEnd...]).trimmingCharacters(in: .whitespacesAndNewlines)
-        return tail.count >= 40 ? tail : nil
+        return tail.count >= 12 ? tail : extractLastQuotedDraft(from: thinking)
+    }
+
+    /// Last `"…"` / `「…」` draft in a reasoning loop (Qwen/Gemma self-talk).
+    private static func extractLastQuotedDraft(from text: String) -> String? {
+        let patterns = [
+            #"\*[^*\n]{2,}\*:\s*["「]([^"」\n]{8,})["」]"#,
+            #"["「]([^"」\n]{12,})["」]"#,
+        ]
+        var best: String?
+        for pattern in patterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+            let ns = text as NSString
+            let range = NSRange(location: 0, length: ns.length)
+            regex.enumerateMatches(in: text, range: range) { match, _, _ in
+                guard let match, match.numberOfRanges > 1 else { return }
+                let candidate = ns.substring(with: match.range(at: 1))
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if candidate.count >= 8 { best = candidate }
+            }
+        }
+        return best
     }
 
     func chatOnlyCreateOverrides(model: String) -> CoworkConversationOverrides {
@@ -1276,7 +1318,9 @@ final class CoworkState: ObservableObject {
             let page = try await client.listMessages(conversationID: conversationID)
             let transcript = CoworkDirectChatStore.load(conversationID: conversationID)
             let local = CoworkDirectChatStore.coworkMessages(from: transcript)
-            messages = CoworkDirectChatStore.merge(server: page.items, local: local)
+            messages = Self.chronologicalMessages(
+                CoworkDirectChatStore.merge(server: page.items, local: local)
+            )
             for (msgID, archived) in CoworkDirectChatStore.archivedThinking(from: transcript) {
                 if archivedThinkingByMsgID[msgID] == nil {
                     archivedThinkingByMsgID[msgID] = archived
@@ -1302,6 +1346,24 @@ final class CoworkState: ObservableObject {
         }
     }
 
+    /// CoworkCore may return newest-first; chat UI is always oldest → newest (above the composer).
+    static func chronologicalMessages(_ messages: [CoworkMessage]) -> [CoworkMessage] {
+        guard messages.contains(where: { $0.createdAt != nil }) else { return messages }
+        return messages.enumerated().sorted { lhs, rhs in
+            switch (lhs.element.createdAt, rhs.element.createdAt) {
+            case let (a?, b?) where a != b:
+                return epochMillis(a) < epochMillis(b)
+            default:
+                return lhs.offset < rhs.offset
+            }
+        }.map(\.element)
+    }
+
+    /// Server `created_at` is often seconds; local stamps use milliseconds.
+    private static func epochMillis(_ value: Double) -> Double {
+        value < 1_000_000_000_000 ? value * 1000 : value
+    }
+
     /// Snapshot direct-chat turns so view reloads / turn-complete hooks cannot erase them.
     private func persistDirectChatTranscript(conversationID: String) {
         CoworkDirectChatStore.save(
@@ -1320,7 +1382,7 @@ final class CoworkState: ObservableObject {
               let beforeID = messages.first?.msgID ?? messages.first?.id else { return }
         do {
             let page = try await client.listMessages(conversationID: conversationID, limit: 50, before: beforeID)
-            messages = page.items + messages
+            messages = Self.chronologicalMessages(page.items + messages)
             hasMoreMessages = page.hasMore == true
         } catch {
             statusMessage = error.localizedDescription
@@ -1697,7 +1759,6 @@ final class CoworkState: ObservableObject {
             ]
             activeConversationID = conversation.id
             activeConversation = conversation
-            persistDirectChatTranscript(conversationID: conversation.id)
             persistModelSelection()
             isSending = false
 
@@ -1717,6 +1778,7 @@ final class CoworkState: ObservableObject {
             }
 
             if usesDirectCloudChat {
+                persistDirectChatTranscript(conversationID: conversation.id)
                 await prepareConversationRuntimeBeforeSend(conversationID: conversation.id)
                 try await sendViaDirectCloudChat(
                     conversationID: conversation.id,
@@ -1730,6 +1792,7 @@ final class CoworkState: ObservableObject {
             }
 
             if usesDirectOllamaChat {
+                persistDirectChatTranscript(conversationID: conversation.id)
                 try await sendViaDirectOllamaChat(
                     conversationID: conversation.id,
                     text: enriched,
@@ -2139,7 +2202,27 @@ final class CoworkState: ObservableObject {
             ?? activeConfirmation?.conversationID
             ?? pendingConfirmations.first?.conversationID
             ?? confirmationAnchorConversationID
-        guard let client, let conversationID, let turnID = activeTurnID else { return }
+
+        if let streamTask = directChatStreamTask {
+            let msgID = activeTurnID
+            streamTask.cancel()
+            directChatStreamTask = nil
+            if let msgID, let conversationID {
+                await streamCoalescer.flush(msgID: msgID) { [weak self] merged in
+                    self?.applyStreamTextChunk(msgID: msgID, chunk: merged)
+                }
+                finalizeDirectOllamaTurn(msgID: msgID, conversationID: conversationID)
+            }
+            isStreaming = false
+            activeTurnID = nil
+            return
+        }
+
+        guard let client, let conversationID, let turnID = activeTurnID else {
+            isStreaming = false
+            activeTurnID = nil
+            return
+        }
         do {
             try await client.cancelTurn(conversationID: conversationID, turnID: turnID)
             isStreaming = false

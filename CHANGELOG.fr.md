@@ -7,6 +7,21 @@ Les versions **0.1.0–0.1.3** restent détaillées en anglais dans [CHANGELOG.m
 
 ## [Non publié]
 
+## [0.1.5] - 2026-09-18
+
+Le chat direct **Demander** (Ollama + MLX) est de nouveau fiable : les modèles locaux ne partent plus en boucle de faux « raisonnement », les réponses s’affichent correctement, **Arrêter** coupe vraiment le flux, et le fil reste collé au composer sans doublon sur le premier message.
+
+### Corrigé
+
+- **Mode `think` Ollama** — activé uniquement pour les modèles compatibles (Qwen3, DeepSeek-R1, `reasoning`, etc.) ; Gemma et les autres modèles chat n’envoient plus de HTTP 400 ni de monologue en boucle.
+- **Raisonnement dans la bulle** — le thinking reste dans la carte dédiée ; la bulle reçoit une citation/brouillon final, pas la trace complète (`*Actually, I'll go with:* …`).
+- **Arrêter en chat direct** — **Arrêter** dans le composer annule les flux Ollama `/api/chat` en cours (pas seulement les tours CoworkCore WebSocket).
+- **Envoi pendant le stream** — vous pouvez continuer à taper, mais **Envoyer** / Entrée sont désactivés jusqu’à la fin du flux.
+- **Markdown aplati** — normalisation des titres de liste collés (`**1. Titre****2. Titre**`) et rendu des réponses bloc par bloc.
+- **Disposition du chat** — fil du plus ancien au plus récent, **ancré en bas** au-dessus du composer (plus de messages qui s’empilent en haut).
+- **Doublon du premier message** — fusion qui ignore même rôle / même texte quand l’UUID local et l’ID serveur diffèrent ; les chemins CoworkCore/MLX ne persistent plus un tampon local prématuré qui réordonne au rechargement.
+- **Qwen MLX** — la séparation « thinking implicite » n’avale plus la première réponse dans la carte Raisonnement.
+
 ## [0.1.4] - 2026-08-22
 
 Troisième surface produit : **Forge** arrive à côté de Fortress et Keep. KeepOS passe du Mission Control à une salle de contrôle, la recherche et des pipelines verticaux. Les installs Hugging Face et Generate dans Studio suivent les limites réelles des modèles.
@@ -26,5 +41,6 @@ Troisième surface produit : **Forge** arrive à côté de Fortress et Keep. Kee
 - **Jeton Hugging Face** — enregistré pour Citadel sans invite trousseau à chaque rendu SwiftUI ; les packs gated exigent toujours l’acceptation de licence sur le même compte que le jeton.
 - **Generate inerte** — l’alerte mémoire est un vrai dialogue avec **Générer quand même** ; les tâches ne disparaissent plus dans une file invisible.
 
-[Non publié]: https://github.com/Cyberesia/citadel/compare/v0.1.4...HEAD
+[Non publié]: https://github.com/Cyberesia/citadel/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/Cyberesia/citadel/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/Cyberesia/citadel/compare/v0.1.3...v0.1.4

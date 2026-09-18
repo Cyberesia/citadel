@@ -137,6 +137,7 @@ Vos agents tournent dans Citadel — modèles locaux, cloud BYOK, outils MCP, é
 - **Sessions & équipes** — historique, fork, recherche, orchestration multi-agents, tâches cron
 - **Espace de travail** — choix de dossier, pièces jointes PDF/DOCX (indexées automatiquement), panneau Aperçu, dictée vocale
 - **Modes de permission** — standard, modifications auto, auto complet, plan seulement
+- **Chat direct (Ollama / MLX)** — raisonnement selon le modèle, **Arrêter** coupe le flux, markdown lisible, fil ancré au-dessus du composer
 
 ![Keep Demander — modèles locaux, MCP, skills et outils workspace](docs/assets/fr/keep-sessions.png)
 

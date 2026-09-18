@@ -409,14 +409,15 @@ struct CoworkMessage: Identifiable, Decodable, Hashable {
         position: String,
         type: String = "text",
         text: String,
-        status: String = "finish"
+        status: String = "finish",
+        createdAt: Double? = nil
     ) {
         id = localID
         msgID = localID
         self.type = type
         self.position = position
         self.conversationID = conversationID
-        createdAt = Date().timeIntervalSince1970 * 1000
+        self.createdAt = createdAt ?? Date().timeIntervalSince1970 * 1000
         self.status = status
         hidden = false
         content = CoworkMessageContent.local(text: text)

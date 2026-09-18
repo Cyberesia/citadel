@@ -30,7 +30,7 @@ struct CoworkAssistantMessageContent: View {
         if let archivedThinking { return archivedThinking.text }
         // Only parse think-tags from raw bodies — never implicit (that swallows plain replies).
         if rawTextContainsThinkTags {
-            return CoworkThinkingTagStreamParser.split(rawText, supportsImplicitLeadingThinking: false)
+            return CoworkThinkingTagStreamParser.split(rawText, supportsImplicitLeadingThinking: supportsImplicitLeadingThinking)
                 .thinking
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }
@@ -46,7 +46,7 @@ struct CoworkAssistantMessageContent: View {
         // Persisted/direct-chat bodies are already the visible reply. Implicit leading thinking
         // must NOT run here — it was eating the entire answer into the thinking pane.
         if rawTextContainsThinkTags {
-            return CoworkThinkingTagStreamParser.split(trimmed, supportsImplicitLeadingThinking: false)
+            return CoworkThinkingTagStreamParser.split(trimmed, supportsImplicitLeadingThinking: supportsImplicitLeadingThinking)
                 .answer
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }

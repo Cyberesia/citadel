@@ -137,6 +137,7 @@ Your agents run inside Citadel — local models, cloud BYOK, MCP tools, teams, a
 - **Sessions & teams** — history, fork, search, multi-agent orchestration, cron schedules
 - **Workspace** — folder picker, PDF/DOCX attachments (auto-indexed like Murmura), file preview panel, voice scribe
 - **Permission modes** — standard, auto-edits, full auto, plan-only
+- **Direct chat (Ollama / MLX)** — model-aware reasoning, **Stop** cancels the stream, markdown that stays readable, transcript pinned above the composer
 
 ![Keep Ask — local models, MCP, skills, and workspace tools](docs/assets/keep-sessions.png)
 

@@ -23,11 +23,27 @@ enum CoworkMarkdownProseNormalizer {
             replacement: ""
         )
 
-        // 3) Ajout de sauts de ligne AVANT les éléments structurels uniquement s'ils sont collés au texte précédent.
-        // Cela évite l'effet "mur de texte" sans casser le contenu des paragraphes.
+        // 3) LLMs often jam bold sections without newlines: "...fin.**1. Foo** **Bar:** text"
+        s = s.replacingOccurrences(
+            of: #"(\S)\s*(\*\*\d+\.)"#,
+            with: "$1\n\n$2",
+            options: .regularExpression
+        )
+        s = s.replacingOccurrences(
+            of: #"([.!?])\s*(\*\*\d+\.)"#,
+            with: "$1\n\n$2",
+            options: .regularExpression
+        )
+        s = s.replacingOccurrences(
+            of: #"([.!?])\s*(\*\*[^*\n]{3,}\*\*\s*:)"#,
+            with: "$1\n\n$2",
+            options: .regularExpression
+        )
+
+        // 4) Ajout de sauts de ligne AVANT les éléments structurels uniquement s'ils sont collés au texte précédent.
         s = insertBlankLinesBeforeStructuralMarkdownRows(s)
 
-        // 4) Certains LLM écrivent des sections séparées comme `1. Titre`, puis recommencent `1.`
+        // 5) Certains LLM écrivent des sections séparées comme `1. Titre`, puis recommencent `1.`
         // plus bas. Comme chaque bloc Markdown devient une liste distincte, le rendu redémarre à 1.
         s = renumberRepeatedTopLevelOnes(s)
 

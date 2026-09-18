@@ -11,7 +11,25 @@ enum CoworkMarkdownFormatting {
         let trimmed = fragment.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return NSAttributedString(string: "") }
         let prose = CoworkMarkdownProseNormalizer.softened(trimmed)
-        return nsAttributedMarkdownFragment(prose, baseFontSize: baseFontSize)
+        return renderProseBlocksForChat(prose, baseFontSize: baseFontSize)
+    }
+
+    /// Chat prose — block-aware layout so headings/lists are not flattened into a wall of text.
+    private static func renderProseBlocksForChat(_ source: String, baseFontSize: CGFloat) -> NSAttributedString {
+        let blocks = parseProseBlocksForPDFExport(source)
+        guard !blocks.isEmpty else {
+            return nsAttributedMarkdownFragment(source, baseFontSize: baseFontSize)
+        }
+        let out = NSMutableAttributedString()
+        let blockGap = NSAttributedString(
+            string: "\n\n",
+            attributes: [.font: NSFont.systemFont(ofSize: baseFontSize)]
+        )
+        for (idx, block) in blocks.enumerated() {
+            if idx > 0 { out.append(blockGap) }
+            out.append(render(block: block, baseFontSize: baseFontSize))
+        }
+        return out
     }
 
     /// Parsed markdown with a default body font where runs don’t specify one.

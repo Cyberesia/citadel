@@ -6,6 +6,7 @@ struct MultilineChatComposer: NSViewRepresentable {
     @Binding var text: String
     var font: NSFont
     var isEnabled: Bool
+    var canSubmit: Bool = true
     var colorScheme: ColorScheme
     var caretColor: NSColor = .prismAccentCaret
     var selectionColor: NSColor = NSColor.labelColor.withAlphaComponent(0.18)
@@ -114,6 +115,7 @@ struct MultilineChatComposer: NSViewRepresentable {
         }
 
         func submit() {
+            guard parent.canSubmit else { return }
             parent.onSubmit()
         }
 

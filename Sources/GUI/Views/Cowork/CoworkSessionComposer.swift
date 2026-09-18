@@ -49,7 +49,8 @@ struct CoworkSessionComposer: View {
                 CoworkChatComposer(
                     text: $text,
                     placeholder: L10n.replyPlaceholder,
-                    isEnabled: !cowork.isSending && cowork.coreStatus == .running,
+                    isEnabled: cowork.coreStatus == .running,
+                    canSubmit: !isGenerating,
                     minHeight: 36,
                     maxHeight: 88,
                     focusRequest: cowork.composerFocusGeneration,
@@ -70,24 +71,43 @@ struct CoworkSessionComposer: View {
                 )
                 .frame(maxWidth: .infinity)
 
-                Button(action: send) {
-                    HStack(spacing: 4) {
-                        Text(L10n.send)
-                            .font(.ps(10, weight: .bold))
-                        Image(systemName: "arrow.up")
-                            .font(.ps(10, weight: .bold))
+                if cowork.isStreaming {
+                    Button {
+                        Task { await cowork.stopGeneration() }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(L10n.stop)
+                                .font(.ps(10, weight: .bold))
+                            Image(systemName: "stop.fill")
+                                .font(.ps(10, weight: .bold))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(PrismTheme.accentGradient))
                     }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(canSend ? PrismTheme.accentGradient : LinearGradient(
-                        colors: [PrismTheme.surfaceMuted, PrismTheme.surfaceMuted],
-                        startPoint: .top, endPoint: .bottom
-                    )))
+                    .buttonStyle(PrismHandButtonStyle())
+                    .help(L10n.stop)
+                } else {
+                    Button(action: send) {
+                        HStack(spacing: 4) {
+                            Text(L10n.send)
+                                .font(.ps(10, weight: .bold))
+                            Image(systemName: "arrow.up")
+                                .font(.ps(10, weight: .bold))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(canSend ? PrismTheme.accentGradient : LinearGradient(
+                            colors: [PrismTheme.surfaceMuted, PrismTheme.surfaceMuted],
+                            startPoint: .top, endPoint: .bottom
+                        )))
+                    }
+                    .buttonStyle(PrismHandButtonStyle())
+                    .disabled(!canSend)
+                    .help(L10n.sendHelp)
                 }
-                .buttonStyle(PrismHandButtonStyle())
-                .disabled(!canSend)
-                .help(L10n.sendHelp)
             }
         }
         .padding(.horizontal, 14)
@@ -107,13 +127,17 @@ struct CoworkSessionComposer: View {
         )
     }
 
+    private var isGenerating: Bool {
+        cowork.isSending || cowork.isStreaming
+    }
+
     private var canSend: Bool {
-        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !cowork.isSending
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isGenerating
     }
 
     private func send() {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !cowork.isSending else { return }
+        guard !trimmed.isEmpty, !isGenerating else { return }
         text = ""
         Task { await cowork.sendInConversation(trimmed) }
     }
