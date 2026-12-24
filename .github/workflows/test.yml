@@ -8,9 +8,11 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: macos-14
+    # The interface needs the macOS 26 SDK (Xcode 26): older images cannot compile it.
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install XcodeGen
         run: brew install xcodegen

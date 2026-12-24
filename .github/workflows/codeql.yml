@@ -15,7 +15,8 @@ concurrency:
 jobs:
   analyze:
     name: Analyze Swift
-    runs-on: macos-14
+    # Stay on macOS 26 and Xcode 26: CodeQL cannot analyze Swift with newer ones yet.
+    runs-on: macos-26
     timeout-minutes: 120
 
     permissions:
@@ -24,7 +25,7 @@ jobs:
       security-events: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -40,23 +41,35 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: swift
-
-      - name: Build for CodeQL
+      # Without the integrated driver, the log holds the full Swift command of every target.
+      - name: Build
+        shell: bash
         env:
           SKIP_COWORKCORE: "1"
         run: |
           xcodebuild \
             -scheme Citadel \
             -configuration Debug \
-            -derivedDataPath build \
+            -derivedDataPath "$RUNNER_TEMP/derived-data" \
             -skipMacroValidation \
-            build
+            SWIFT_USE_INTEGRATED_DRIVER=NO \
+            build | tee "$RUNNER_TEMP/build.log"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: swift
+
+      # CodeQL analyzes what is compiled while it watches. A whole xcodebuild takes over an hour that
+      # way and cannot find the Metal compiler, so only the app's own targets are compiled again.
+      - name: Compile the app under CodeQL
+        shell: bash
+        run: |
+          grep -E '^ +/.+/swiftc -module-name Citadel' "$RUNNER_TEMP/build.log" |
+            sed -E 's/ -(incremental|parseable-output) / /g' > "$RUNNER_TEMP/compile.sh"
+          bash -ex "$RUNNER_TEMP/compile.sh"
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:swift"
