@@ -19,41 +19,19 @@ struct CitadelShellView: View {
                 LivingCanvas(palette: palette) {
                     VStack(spacing: 16) {
                         header
-                        mainPanel
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        VStack(spacing: 10) {
+                            mainPanel
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            if router.section == .fortress && router.fortressMode == .activity {
+                                summaryBar
+                            }
+                        }
                     }
                     .padding(.leading, 20)
                     .padding(.trailing, 20)
                     .padding(.top, 20)
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                }
-
-                if router.section == .fortress && router.fortressMode == .activity {
-                    if summaryBarVisible {
-                        FortressSummaryBar(vm: fortress, onHide: { summaryBarVisible = false })
-                            .environmentObject(state)
-                            .zIndex(100)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                    } else {
-                        Button {
-                            summaryBarVisible = true
-                        } label: {
-                            Label(L10n.showSummaryBar, systemImage: "eye.fill")
-                                .labelStyle(.titleAndIcon)
-                                .font(.ps(11, weight: .semibold))
-                                .foregroundStyle(PrismTheme.textSecondary)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
-                                .prismGlass(cornerRadius: 999, padding: 0)
-                        }
-                        .buttonStyle(PrismHandButtonStyle())
-                        .padding(.bottom, 16)
-                        .help(L10n.showSummaryBar)
-                        .accessibilityLabel(L10n.showSummaryBar)
-                        .zIndex(100)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
                 }
 
                 if cowork.activeConfirmation != nil {
@@ -120,15 +98,30 @@ struct CitadelShellView: View {
         }
     }
 
+    /// The richest header that fits the window: the nav bar gives up labels step by step instead
+    /// of truncating them, and the subtitle shows whenever there is room left for it.
     private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            ForEach(CitadelShellNavBar.Density.allCases, id: \.self) { density in
+                headerRow(density, showsSubtitle: true)
+                headerRow(density, showsSubtitle: false)
+            }
+        }
+    }
+
+    private func headerRow(_ density: CitadelShellNavBar.Density, showsSubtitle: Bool) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Citadel")
                     .font(.ps(22, weight: .bold, design: .rounded))
                     .foregroundStyle(PrismTheme.textPrimary)
-                Text(headerSubtitle)
-                    .font(.ps(11))
-                    .foregroundStyle(PrismTheme.textTertiary)
+                    .lineLimit(1)
+                if showsSubtitle {
+                    Text(headerSubtitle)
+                        .font(.ps(11))
+                        .foregroundStyle(PrismTheme.textTertiary)
+                        .lineLimit(1)
+                }
             }
             Spacer()
             CitadelShellNavBar(
@@ -136,6 +129,7 @@ struct CitadelShellView: View {
                 fortressMode: $router.fortressMode,
                 coworkMode: $router.coworkMode,
                 forgeMode: $router.forgeMode,
+                density: density,
                 onKeepHelp: router.section == .cowork ? {
                     cowork.keepHelpTopicID = contextualHelpTopic
                     cowork.showKeepHelp = true
@@ -149,6 +143,35 @@ struct CitadelShellView: View {
                     forge.showHelp = true
                 } : nil
             )
+            // The title and the bar would otherwise split the width evenly, squeezing the labels.
+            .layoutPriority(1)
+        }
+    }
+
+    /// Status bar under the Activity panel, or the button that brings it back. They get their own
+    /// row: floating over the panel, they covered the map legend and the end of the lists.
+    @ViewBuilder
+    private var summaryBar: some View {
+        if summaryBarVisible {
+            FortressSummaryBar(vm: fortress, onHide: { summaryBarVisible = false })
+                .environmentObject(state)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+        } else {
+            Button {
+                summaryBarVisible = true
+            } label: {
+                Label(L10n.showSummaryBar, systemImage: "eye.fill")
+                    .labelStyle(.titleAndIcon)
+                    .font(.ps(11, weight: .semibold))
+                    .foregroundStyle(PrismTheme.textSecondary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .prismGlass(cornerRadius: 999, padding: 0)
+            }
+            .buttonStyle(PrismHandButtonStyle())
+            .help(L10n.showSummaryBar)
+            .accessibilityLabel(L10n.showSummaryBar)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 
@@ -238,6 +261,8 @@ struct CitadelShellView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A page wider than the window stops at the panel's edge instead of pushing the tabs out.
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .prismGlass(cornerRadius: 28, padding: 0)
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .frame(maxWidth: .infinity, maxHeight: .infinity)

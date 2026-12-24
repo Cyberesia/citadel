@@ -130,29 +130,16 @@ struct ForgePromptComposer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Picker(L10n.forgeStudio, selection: $forge.draft.modality) {
-                    Text(L10n.forgeModalityImage).tag(ForgeModality.image)
-                    Text(L10n.forgeModalityVideo).tag(ForgeModality.video)
-                    Text(L10n.forgeModalityMusic).tag(ForgeModality.music)
-                    Text(L10n.forgeModalityVoice).tag(ForgeModality.voice)
+            // Each row wraps when the column is too narrow for its labels.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    modalityPicker
+                    generationControls
                 }
-                .pickerStyle(.segmented)
-                .prismSegmentedControl()
-                .onChange(of: forge.draft.modality) { _ in
-                    forge.selectDefaultModel()
+                VStack(alignment: .leading, spacing: 10) {
+                    modalityPicker
+                    HStack { generationControls }
                 }
-                ForgeModelPicker(modality: forge.draft.modality)
-                Spacer()
-                Button(L10n.forgeEnhancePrompt) { forge.enhancePrompt() }
-                    .buttonStyle(PrismHandButtonStyle(kind: .secondary))
-                    .accessibilityHint(L10n.forgeEnhancePrompt)
-                    .disabled(forge.isGenerating)
-                Button(forge.isGenerating ? L10n.forgeGenerating : L10n.forgeGenerate) { forge.generate() }
-                    .buttonStyle(PrismHandButtonStyle(kind: .primary))
-                    .keyboardShortcut(.return, modifiers: [.command])
-                    .accessibilityLabel(L10n.forgeGenerate)
-                    .disabled(forge.isGenerating)
             }
             if let job = forge.activeGenerationJobs.first {
                 ForgeJobProgressView(job: job)
@@ -180,24 +167,16 @@ struct ForgePromptComposer: View {
                 .pickerStyle(.segmented)
                 .prismSegmentedControl()
             }
-            HStack {
-                Button(L10n.forgeAddReference) { pickReferences() }
-                    .buttonStyle(PrismHandButtonStyle(kind: .compact))
-                Text("\(forge.draft.referenceURLs.count)")
-                    .font(.ps(10))
-                    .foregroundStyle(PrismTheme.textTertiary)
-                Spacer()
-                Text(L10n.forgeSeed)
-                    .font(.ps(10))
-                    .foregroundStyle(PrismTheme.textTertiary)
-                TextField(L10n.forgeSeed, value: $forge.draft.seed, format: .number)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 90)
-                Button(L10n.forgeRandomize) { forge.draft.seed = Int.random(in: 1...99_999) }
-                    .buttonStyle(PrismHandButtonStyle(kind: .compact))
-                Toggle(L10n.forgeReuseSeed, isOn: $forge.draft.reuseSeed)
-                    .toggleStyle(PrismHandToggleStyle(kind: .checkbox))
-                    .font(.ps(10))
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    referenceControls
+                    Spacer()
+                    seedControls
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack { referenceControls }
+                    HStack { seedControls }
+                }
             }
         }
         .padding(12)
@@ -209,6 +188,59 @@ struct ForgePromptComposer: View {
             _ = handleDrop(providers)
             return true
         }
+    }
+
+    private var modalityPicker: some View {
+        Picker(L10n.forgeStudio, selection: $forge.draft.modality) {
+            Text(L10n.forgeModalityImage).tag(ForgeModality.image)
+            Text(L10n.forgeModalityVideo).tag(ForgeModality.video)
+            Text(L10n.forgeModalityMusic).tag(ForgeModality.music)
+            Text(L10n.forgeModalityVoice).tag(ForgeModality.voice)
+        }
+        .pickerStyle(.segmented)
+        .prismSegmentedControl()
+        .onChange(of: forge.draft.modality) { _ in
+            forge.selectDefaultModel()
+        }
+    }
+
+    @ViewBuilder
+    private var generationControls: some View {
+        ForgeModelPicker(modality: forge.draft.modality)
+        Spacer()
+        Button(L10n.forgeEnhancePrompt) { forge.enhancePrompt() }
+            .buttonStyle(PrismHandButtonStyle(kind: .secondary))
+            .accessibilityHint(L10n.forgeEnhancePrompt)
+            .disabled(forge.isGenerating)
+        Button(forge.isGenerating ? L10n.forgeGenerating : L10n.forgeGenerate) { forge.generate() }
+            .buttonStyle(PrismHandButtonStyle(kind: .primary))
+            .keyboardShortcut(.return, modifiers: [.command])
+            .accessibilityLabel(L10n.forgeGenerate)
+            .disabled(forge.isGenerating)
+    }
+
+    @ViewBuilder
+    private var referenceControls: some View {
+        Button(L10n.forgeAddReference) { pickReferences() }
+            .buttonStyle(PrismHandButtonStyle(kind: .compact))
+        Text("\(forge.draft.referenceURLs.count)")
+            .font(.ps(10))
+            .foregroundStyle(PrismTheme.textTertiary)
+    }
+
+    @ViewBuilder
+    private var seedControls: some View {
+        Text(L10n.forgeSeed)
+            .font(.ps(10))
+            .foregroundStyle(PrismTheme.textTertiary)
+        TextField(L10n.forgeSeed, value: $forge.draft.seed, format: .number)
+            .textFieldStyle(.roundedBorder)
+            .frame(width: 90)
+        Button(L10n.forgeRandomize) { forge.draft.seed = Int.random(in: 1...99_999) }
+            .buttonStyle(PrismHandButtonStyle(kind: .compact))
+        Toggle(L10n.forgeReuseSeed, isOn: $forge.draft.reuseSeed)
+            .toggleStyle(PrismHandToggleStyle(kind: .checkbox))
+            .font(.ps(10))
     }
 
     private func pickReferences() {

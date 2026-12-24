@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Suspect title in French** — “L’app X n’est pas signée et contacte Y” reads correctly whatever the app’s name.
 - **Map legend** — “1 active flow” / “1 flux actif” in the singular.
 - **Rule suggestions** — “Autoriser” and “Refuser” stay on one line at every text size.
+- **Tabs in a narrow window** — tab names are no longer cut off. When space runs short, the other sections, the guide and “More” shrink to their icon (with a tooltip) first.
+- **Forge Studio in a narrow window** — the prompt controls wrap onto a second row, so the page and its inspector fit the window.
+- **City names on the globe** — as large as on the flat map at any zoom level. They stay inside the map and never overlap each other, the controls or the legend.
+- **Summary bar in Activity** — the bar, or its “Show status bar” button, has its own row under the panel instead of covering the map legend and the end of the lists.
+- **Activity tab** — its icon is back.
 
 ## [0.1.5] - 2026-09-18
 

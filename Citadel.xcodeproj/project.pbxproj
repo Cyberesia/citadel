@@ -271,6 +271,7 @@
 		96A1CEACB46761E1EBD66F36 /* CoworkSessionComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA7FE702E8BE8F852E3D877 /* CoworkSessionComposer.swift */; };
 		9745B3C37DA8BA67056D013B /* CoworkMLXOpenAIServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D426A9461FFE316CDA759A /* CoworkMLXOpenAIServer.swift */; };
 		997BC656EB55B1BFDD86A464 /* CitadelShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A111D7FEE81A78B8B6F7D7D /* CitadelShellView.swift */; };
+		9B97E9CFCCAD71B70489801C /* CitadelShellNavBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCB2895DD81CE293D642B67 /* CitadelShellNavBarTests.swift */; };
 		9C35836A95C425FD0F98B7EA /* CoworkCoreClient+Teams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22532F4F24543064C7989DFF /* CoworkCoreClient+Teams.swift */; };
 		9C47BB8FC978BFD46D968B3D /* RuleStoreSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4807652BE7B89B477C6C2A3B /* RuleStoreSchema.swift */; };
 		9C8E347C5B701187C028E22F /* RuleStoreSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4807652BE7B89B477C6C2A3B /* RuleStoreSchema.swift */; };
@@ -699,6 +700,7 @@
 		9C619261BB2CE34B4F490946 /* HelperClientHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperClientHub.swift; sourceTree = "<group>"; };
 		9C6D943726CB8163B7F0DB8F /* CoworkMLXKleeTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXKleeTypes.swift; sourceTree = "<group>"; };
 		9CCAD496938C2A348825E244 /* render-dmg-background.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "render-dmg-background.swift"; sourceTree = "<group>"; };
+		9CCB2895DD81CE293D642B67 /* CitadelShellNavBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitadelShellNavBarTests.swift; sourceTree = "<group>"; };
 		9CCF5B1641AD8BDB4B5FA14A /* CoworkMLXModelCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoworkMLXModelCatalog.swift; sourceTree = "<group>"; };
 		A0B7D6B07142856C387BA4D7 /* FirewallTelemetryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirewallTelemetryModels.swift; sourceTree = "<group>"; };
 		A14EC3AD4417B7A577F810F8 /* FortressToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FortressToolbar.swift; sourceTree = "<group>"; };
@@ -1580,6 +1582,7 @@
 		F67E891947A7104F555AAEB2 /* CitadelFirewallTests */ = {
 			isa = PBXGroup;
 			children = (
+				9CCB2895DD81CE293D642B67 /* CitadelShellNavBarTests.swift */,
 				2CF38AF6D056A6E1E94AA722 /* CitadelVersionCompareTests.swift */,
 				E954542305CFD7DDD1312E54 /* FirewallRuleEvaluatorTests.swift */,
 				DC3D45A0AA9F6E56D7CFA187 /* ForgeTests.swift */,
@@ -2306,6 +2309,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B97E9CFCCAD71B70489801C /* CitadelShellNavBarTests.swift in Sources */,
 				D3F4353798A6476F4C7E7986 /* CitadelVersionCompareTests.swift in Sources */,
 				C96D5AD6C4A2F53EBE278FE7 /* FirewallRuleEvaluatorTests.swift in Sources */,
 				C653300AB399443E92E03C70 /* ForgeTests.swift in Sources */,

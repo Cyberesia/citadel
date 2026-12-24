@@ -13,6 +13,11 @@ Les versions **0.1.0–0.1.3** restent détaillées en anglais dans [CHANGELOG.m
 - **Titre d’un suspect** — « L’app X n’est pas signée et contacte Y » se lit bien quel que soit le nom de l’app.
 - **Légende de la carte** — « 1 flux actif » au singulier.
 - **Suggestions de règles** — « Autoriser » et « Refuser » tiennent sur une ligne à toutes les tailles de texte.
+- **Onglets dans une fenêtre étroite** — leurs noms ne sont plus coupés. Quand la place manque, les autres sections, le guide et « Plus » se réduisent d’abord à leur icône (avec une infobulle).
+- **Forge Studio dans une fenêtre étroite** — les commandes du prompt passent sur une deuxième ligne : la page et son inspecteur tiennent dans la fenêtre.
+- **Noms de villes sur le globe** — aussi grands que sur la carte à plat, quel que soit le zoom. Ils restent dans la carte et ne se superposent plus, ni entre eux, ni avec les boutons ou la légende.
+- **Barre de résumé d’Activité** — la barre, ou son bouton « Afficher la barre », a sa propre ligne sous le panneau au lieu de recouvrir la légende de la carte et la fin des listes.
+- **Onglet Activité** — son icône est de retour.
 
 ## [0.1.5] - 2026-09-18
 

@@ -76,8 +76,6 @@ struct FortressSummaryBar: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .prismGlass(cornerRadius: 999, padding: 0)
-        .padding(.horizontal, 24)
-        .padding(.bottom, 16)
     }
 
     private var statusPill: some View {

@@ -28,6 +28,10 @@ struct NetworkFlowMapView: View {
     @Binding var viewport: MapViewport
     var selectedArcID: UUID?
     @State private var globeAutoRotate = true
+    /// What sits on top of the map: the globe keeps its city names out of there.
+    @State private var controlsFrame = CGRect.zero
+    @State private var legendFrame = CGRect.zero
+    private let mapSpace = "citadel.networkMap"
 
     var body: some View {
         GeometryReader { geometry in
@@ -38,7 +42,12 @@ struct NetworkFlowMapView: View {
                     case .flat:
                         FlatFlowMapView(arcs: arcs, origin: origin, viewport: $viewport)
                     case .globe:
-                        GlobeSceneView(arcs: arcs, origin: origin, autoRotate: globeAutoRotate)
+                        GlobeSceneView(
+                            arcs: arcs,
+                            origin: origin,
+                            covered: [controlsFrame, legendFrame],
+                            autoRotate: globeAutoRotate
+                        )
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -54,11 +63,17 @@ struct NetworkFlowMapView: View {
                         zoomControls(mapRect: mapRect)
                     }
                 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(mapSpace)) } action: {
+                    controlsFrame = $0
+                }
                 .padding(12)
             }
             .overlay(alignment: .bottomLeading) {
                 if !arcs.isEmpty {
                     flowLegend
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(mapSpace)) } action: {
+                            legendFrame = $0
+                        }
                         .padding(14)
                 }
             }
@@ -68,6 +83,7 @@ struct NetworkFlowMapView: View {
                 }
             }
         }
+        .coordinateSpace(name: mapSpace)
     }
 
     private func zoomControls(mapRect: CGRect) -> some View {

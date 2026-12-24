@@ -5,6 +5,8 @@ import AppKit
 struct GlobeSceneView: NSViewRepresentable {
     let arcs: [FlowArc]
     let origin: GeoPoint
+    /// Areas hidden by the controls and the legend, in the view's coordinates (origin at the top).
+    var covered: [CGRect] = []
     /// Idle spin around the polar axis. Manual orbit/zoom stays enabled either way.
     var autoRotate: Bool = true
 
@@ -26,7 +28,7 @@ struct GlobeSceneView: NSViewRepresentable {
     }
 
     func updateNSView(_ view: SCNView, context: Context) {
-        context.coordinator.update(arcs: arcs, origin: origin)
+        context.coordinator.update(arcs: arcs, origin: origin, covered: covered)
         context.coordinator.setAutoRotate(autoRotate)
     }
 
@@ -39,7 +41,13 @@ struct GlobeSceneView: NSViewRepresentable {
         private var autoRotateEnabled = true
         private var arcRoot    = SCNNode()
         private var originNode = SCNNode()
-        private var labelNodes: [SCNNode] = []
+        /// City names, busiest destination first, and the areas they must avoid.
+        /// Replaced on the main thread, read by the render thread.
+        private var labels: [CityLabel] = []
+        private var covered: [CGRect] = []
+        private let labelsLock = NSLock()
+        private var lastLabelUpdate: TimeInterval = 0
+        private let dotRadius: CGFloat = 0.009
 
         func attach(to view: SCNView) { self.scnView = view }
 
@@ -64,6 +72,7 @@ struct GlobeSceneView: NSViewRepresentable {
             lastOrigin = origin
             arcRoot    = SCNNode()
             arcNodesByKey.removeAll(keepingCapacity: true)
+            labelsByKey.removeAll(keepingCapacity: true)
             geoRoot.addChildNode(originNode)
             geoRoot.addChildNode(arcRoot)
 
@@ -134,7 +143,7 @@ struct GlobeSceneView: NSViewRepresentable {
             scene.rootNode.addChildNode(node)
         }
 
-        func update(arcs: [FlowArc], origin: GeoPoint) {
+        func update(arcs: [FlowArc], origin: GeoPoint, covered: [CGRect]) {
             // Keep in-flight pulse animations: only add/remove arcs by stable key.
             var incoming: [String: FlowArc] = [:]
             incoming.reserveCapacity(arcs.count)
@@ -147,22 +156,24 @@ struct GlobeSceneView: NSViewRepresentable {
             for key in existingKeys.subtracting(incomingKeys) {
                 arcNodesByKey[key]?.removeFromParentNode()
                 arcNodesByKey.removeValue(forKey: key)
+                labelsByKey.removeValue(forKey: key)
             }
 
-            // Refresh label registry from remaining + new nodes.
-            labelNodes.removeAll(keepingCapacity: true)
+            // Keep existing nodes + in-flight pulses; do not rebuild.
+            for (key, arc) in incoming where arcNodesByKey[key] == nil {
+                let label = CityLabel(text: arc.label)
+                let node = makeArcGroup(for: arc, label: label)
+                node.name = key
+                arcNodesByKey[key] = node
+                labelsByKey[key] = label
+                arcRoot.addChildNode(node)
+            }
 
-            for (key, arc) in incoming {
-                if let existing = arcNodesByKey[key] {
-                    // Keep existing node + in-flight pulse; do not rebuild.
-                    collectLabels(from: existing)
-                } else {
-                    let node = makeArcGroup(for: arc)
-                    node.name = key
-                    arcNodesByKey[key] = node
-                    arcRoot.addChildNode(node)
-                    collectLabels(from: node)
-                }
+            // `arcs` comes sorted by traffic: the busiest destinations get their name first.
+            let ranked = arcs.compactMap { labelsByKey[$0.stableKey] }
+            labelsLock.withLock {
+                labels = ranked
+                self.covered = covered
             }
 
             // Origin marker rarely moves; recreate only when coordinates change.
@@ -179,15 +190,8 @@ struct GlobeSceneView: NSViewRepresentable {
         }
 
         private var arcNodesByKey: [String: SCNNode] = [:]
+        private var labelsByKey: [String: CityLabel] = [:]
         private var lastOrigin = GeoPoint(latitude: .nan, longitude: .nan)
-
-        private func collectLabels(from root: SCNNode) {
-            root.enumerateChildNodes { node, _ in
-                if node.name == "arcLabel" {
-                    labelNodes.append(node)
-                }
-            }
-        }
 
         // MARK: Globe
 
@@ -314,7 +318,7 @@ struct GlobeSceneView: NSViewRepresentable {
 
         // MARK: Arc group
 
-        private func makeArcGroup(for arc: FlowArc) -> SCNNode {
+        private func makeArcGroup(for arc: FlowArc, label: CityLabel) -> SCNNode {
             let root = SCNNode()
             let col  = arc.strokeColor
             let color = NSColor(red: col.red, green: col.green, blue: col.blue, alpha: 1)
@@ -333,7 +337,7 @@ struct GlobeSceneView: NSViewRepresentable {
             root.addChildNode(arcTube(points: pts, radius: glowR, color: color, opacity: 0.05))
 
             // Destination cluster
-            root.addChildNode(makeDestination(for: arc, color: color))
+            root.addChildNode(makeDestination(for: arc, color: color, label: label))
 
             // Animated pulse sphere
             let pulse = makePulseSphere(color: color)
@@ -368,12 +372,12 @@ struct GlobeSceneView: NSViewRepresentable {
 
         // MARK: Destination
 
-        private func makeDestination(for arc: FlowArc, color: NSColor) -> SCNNode {
+        private func makeDestination(for arc: FlowArc, color: NSColor, label: CityLabel) -> SCNNode {
             let root = SCNNode()
             let pos  = GeodesicMath.globePoint(arc.destination, radius: R * 1.013)
 
             // Core dot
-            let dot  = SCNSphere(radius: 0.009)
+            let dot  = SCNSphere(radius: dotRadius)
             let dMat = SCNMaterial()
             dMat.diffuse.contents  = color
             dMat.emission.contents = color
@@ -386,62 +390,128 @@ struct GlobeSceneView: NSViewRepresentable {
             // Soft halo ping (billboard, no torus)
             root.addChildNode(haloSprite(at: pos, color: color, baseSize: 0.04, maxScale: 2.6, delay: 0))
 
-            // Readable label: dark pill + bright text, offset above the dot.
-            let label = makeLabelPlane(text: arc.label)
-            label.name = "arcLabel"
-            let nx = pos.x, ny = pos.y, nz = pos.z
-            let len = max(1e-6, sqrt(nx*nx + ny*ny + nz*nz))
-            label.position = SCNVector3(
-                pos.x + (nx / len) * 0.06,
-                pos.y + (ny / len) * 0.06 + 0.055,
-                pos.z + (nz / len) * 0.06
-            )
-            label.constraints = [SCNBillboardConstraint()]
-            labelNodes.append(label)
-            root.addChildNode(label)
+            label.node.position = pos
+            root.addChildNode(label.node)
 
             return root
         }
 
-        /// Render label text onto a dark rounded pill → billboard SCNPlane (crisp, legible).
-        private func makeLabelPlane(text: String) -> SCNNode {
-            let scale: CGFloat = 3   // supersample for crispness
-            let font = NSFont.systemFont(ofSize: 13 * scale, weight: .semibold)
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: NSColor.white,
-            ]
-            let str = text as NSString
-            let textSize = str.size(withAttributes: attrs)
-            let padX: CGFloat = 16 * scale, padY: CGFloat = 8 * scale
-            let imgW = ceil(textSize.width + padX * 2)
-            let imgH = ceil(textSize.height + padY * 2)
+        // MARK: City labels
 
-            let image = NSImage(size: NSSize(width: imgW, height: imgH))
-            image.lockFocus()
-            let rect = NSRect(x: 0, y: 0, width: imgW, height: imgH)
-            let pill = NSBezierPath(roundedRect: rect, xRadius: imgH / 2, yRadius: imgH / 2)
-            NSColor(calibratedWhite: 0.05, alpha: 0.72).setFill()
-            pill.fill()
-            NSColor(calibratedWhite: 1.0, alpha: 0.18).setStroke()
-            pill.lineWidth = 1 * scale
-            pill.stroke()
-            str.draw(at: NSPoint(x: padX, y: padY), withAttributes: attrs)
-            image.unlockFocus()
+        /// A city name next to its dot. The node is rescaled every frame so that one unit is one
+        /// screen point: names stay as readable as on the flat map, whatever the zoom.
+        private final class CityLabel {
+            /// Sits on the dot and faces the camera.
+            let node = SCNNode()
+            /// Draws the name, above or below the dot.
+            let pill: SCNNode
+            let size: CGSize
+            var isShown = false
+            var isBelow = false
 
-            // On-screen size follows the app-wide font scale; width tracks text aspect.
-            let planeH: CGFloat = 0.044 * AppFontScale.current
-            let planeW = planeH * (imgW / imgH)
-            let plane = SCNPlane(width: planeW, height: planeH)
-            let mat   = SCNMaterial()
-            mat.diffuse.contents    = image
-            mat.emission.contents   = image
-            mat.isDoubleSided       = true
-            mat.writesToDepthBuffer = false
-            mat.lightingModel       = .constant
-            plane.firstMaterial     = mat
+            /// Dark pill + bright text, same metrics as the flat map labels.
+            init(text: String) {
+                let string = NSAttributedString(string: text, attributes: [
+                    .font: NSFont.systemFont(ofSize: 12 * AppFontScale.current, weight: .semibold),
+                    .foregroundColor: NSColor.white,
+                ])
+                let textSize = string.size()
+                size = CGSize(width: ceil(textSize.width) + 16, height: ceil(textSize.height) + 8)
 
-            return SCNNode(geometry: plane)
+                let plane = SCNPlane(width: size.width, height: size.height)
+                let mat   = SCNMaterial()
+                mat.diffuse.contents     = Self.draw(string, size: size)
+                mat.isDoubleSided        = true
+                // Names are placed by hand, so the globe must not cut into them.
+                mat.readsFromDepthBuffer = false
+                mat.writesToDepthBuffer  = false
+                mat.lightingModel        = .constant
+                plane.firstMaterial      = mat
+
+                pill = SCNNode(geometry: plane)
+                pill.renderingOrder = 10
+                node.addChildNode(pill)
+                node.constraints = [SCNBillboardConstraint()]
+                node.opacity = 0
+            }
+
+            /// Two pixels per point, so the text is drawn one-to-one on a Retina display.
+            private static func draw(_ string: NSAttributedString, size: CGSize) -> CGImage? {
+                guard let rep = NSBitmapImageRep(
+                    bitmapDataPlanes: nil,
+                    pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
+                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+                ) else { return nil }
+                rep.size = size
+                NSGraphicsContext.saveGraphicsState()
+                defer { NSGraphicsContext.restoreGraphicsState() }
+                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+
+                let rect = CGRect(origin: .zero, size: size).insetBy(dx: 0.5, dy: 0.5)
+                let pill = NSBezierPath(roundedRect: rect, xRadius: rect.height / 2, yRadius: rect.height / 2)
+                NSColor(calibratedWhite: 0.05, alpha: 0.72).setFill()
+                pill.fill()
+                NSColor(calibratedWhite: 1.0, alpha: 0.18).setStroke()
+                pill.stroke()
+                string.draw(at: CGPoint(x: 8, y: 4))
+                return rep.cgImage
+            }
+        }
+
+        /// Places the city names for this frame: on the visible side of the globe, inside the view,
+        /// clear of the controls, and never on top of each other.
+        func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
+            guard let camera = renderer.pointOfView?.presentation else { return }
+            let (labels, covered) = labelsLock.withLock { (self.labels, self.covered) }
+            let fade = CGFloat(min(1, max(0, time - lastLabelUpdate) / 0.25))
+            lastLabelUpdate = time
+
+            let eye = camera.simdWorldPosition
+            let up = camera.simdWorldUp
+            // What lies straight ahead of the camera lands in the middle of the view.
+            let center = renderer.projectPoint(SCNVector3(eye + camera.simdWorldFront))
+            let view = CGRect(x: 0, y: 0, width: center.x * 2, height: center.y * 2)
+            let bounds = view.insetBy(dx: 6, dy: 6)
+
+            // SceneKit counts from the bottom.
+            var taken = covered.map {
+                CGRect(x: $0.minX, y: view.height - $0.maxY, width: $0.width, height: $0.height)
+            }
+            // Names already on screen keep their place, so nothing flickers while the globe turns.
+            for label in labels.filter(\.isShown) + labels.filter({ !$0.isShown }) {
+                let position = label.node.presentation.simdWorldPosition
+                let dot = renderer.projectPoint(SCNVector3(position))
+                let oneUnitUp = renderer.projectPoint(SCNVector3(position + up))
+                let pointsPerUnit = hypot(oneUnitUp.x - dot.x, oneUnitUp.y - dot.y)
+
+                // A name needs more room to appear than to stay, so it never blinks at the limit.
+                let margin: CGFloat = label.isShown ? 3 : 10
+                label.isShown = false
+                if pointsPerUnit > 0,
+                   simd_dot(simd_normalize(position), eye) > R,
+                   view.contains(CGPoint(x: dot.x, y: dot.y)) {
+                    label.node.simdScale = simd_float3(repeating: Float(1 / pointsPerUnit))
+                    let size = label.size
+                    let gap = size.height / 2 + dotRadius * pointsPerUnit + 6
+                    let halfWidth = min(size.width, bounds.width) / 2
+                    let x = min(max(dot.x, bounds.minX + halfWidth), bounds.maxX - halfWidth)
+                    for y in label.isBelow ? [dot.y - gap, dot.y + gap] : [dot.y + gap, dot.y - gap] {
+                        let frame = CGRect(x: x - size.width / 2, y: y - size.height / 2,
+                                           width: size.width, height: size.height)
+                        guard frame.minY >= bounds.minY, frame.maxY <= bounds.maxY,
+                              !taken.contains(where: { $0.insetBy(dx: -margin, dy: -margin).intersects(frame) })
+                        else { continue }
+                        taken.append(frame)
+                        label.pill.position = SCNVector3(x - dot.x, y - dot.y, 0)
+                        label.isShown = true
+                        label.isBelow = y < dot.y
+                        break
+                    }
+                }
+                let step = label.isShown ? fade : -fade
+                label.node.opacity = min(1, max(0, label.node.opacity + step))
+            }
         }
 
         // MARK: Pulse
@@ -470,18 +540,6 @@ struct GlobeSceneView: NSViewRepresentable {
             }
             actions.append(.move(to: points[points.count - 1], duration: 0.11))
             node.runAction(.repeatForever(.sequence(actions)))
-        }
-
-        func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
-            guard let camera = renderer.pointOfView else { return }
-            let cam = camera.worldPosition
-            for node in labelNodes {
-                let p = node.worldPosition
-                let dx = p.x - cam.x, dy = p.y - cam.y, dz = p.z - cam.z
-                let dist = sqrt(dx*dx + dy*dy + dz*dz)
-                let s = min(1.0, max(0.38, dist / 2.4))
-                node.simdScale = simd_float3(repeating: Float(s))
-            }
         }
 
         // MARK: Helpers

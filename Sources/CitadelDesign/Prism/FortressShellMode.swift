@@ -22,7 +22,7 @@ public enum FortressShellMode: String, CaseIterable, Identifiable, Sendable {
 
     public var systemImage: String {
         switch self {
-        case .activity: return "radar"
+        case .activity: return "dot.scope"
         case .suspects: return "exclamationmark.shield.fill"
         case .history: return "clock.arrow.circlepath"
         case .rules: return "list.bullet.rectangle.fill"
