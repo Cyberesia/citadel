@@ -1575,6 +1575,24 @@ enum L10n {
     static var anyProcess: String { t("Any process", "Tout processus") }
     static var anyHost: String { t("any host", "tout hôte") }
     static var direction: String { t("Direction", "Direction") }
+    static func ruleDirection(_ direction: RuleDirection) -> String {
+        switch direction {
+        case .outgoing: return t("Outgoing", "Sortante")
+        case .incoming: return t("Incoming", "Entrante")
+        case .any: return t("Any", "Toutes")
+        }
+    }
+    /// Connection / stream status (both enums share the same raw values).
+    static func connectionStatus(_ raw: String) -> String {
+        switch raw {
+        case "allowed": return t("Allowed", "Autorisée")
+        case "denied": return t("Denied", "Refusée")
+        case "pending": return t("Pending", "En attente")
+        case "established": return t("Established", "Établie")
+        case "closed": return t("Closed", "Fermée")
+        default: return raw
+        }
+    }
     static var priority: String { t("Priority", "Priorité") }
     static var pathLabel: String { t("Path", "Chemin") }
     static func appFamilyStreams(_ count: Int) -> String {
@@ -1681,7 +1699,7 @@ enum L10n {
           "Les IP privées et tunnels VPN ne peuvent pas être placées sur la carte. Sélectionnez Tout ou une app avec des destinations internet — ou chargez la démo.")
     }
     static func activeFlows(_ n: Int) -> String {
-        t("\(n) active flows", "\(n) flux actifs")
+        t(n == 1 ? "1 active flow" : "\(n) active flows", n < 2 ? "\(n) flux actif" : "\(n) flux actifs")
     }
     static var rememberDecision: String {
         t("Remember this decision", "Mémoriser cette décision")

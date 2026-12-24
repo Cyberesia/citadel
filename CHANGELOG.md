@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **French labels in Fortress** — a rule’s direction and a connection’s status are translated instead of showing the raw values (`outgoing`, `established`), in the inspector, the history and the rule detail.
+- **Suspect title in French** — “L’app X n’est pas signée et contacte Y” reads correctly whatever the app’s name.
+- **Map legend** — “1 active flow” / “1 flux actif” in the singular.
+- **Rule suggestions** — “Autoriser” and “Refuser” stay on one line at every text size.
+
 ## [0.1.5] - 2026-09-18
 
 Keep **Ask** direct chat (Ollama + MLX) is reliable again: local models no longer spiral in fake “thinking”, answers render cleanly, **Stop** actually cancels the stream, and the thread stays pinned above the composer without duplicate first messages.

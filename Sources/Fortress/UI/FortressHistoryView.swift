@@ -89,7 +89,7 @@ struct FortressHistoryView: View {
                         Text(c.remotePort > 0 ? "\(c.remotePort)" : "—")
                             .font(.ps(11).monospacedDigit())
                             .frame(width: 56, alignment: .trailing)
-                        Text(c.status.rawValue)
+                        Text(L10n.connectionStatus(c.status.rawValue))
                             .font(.ps(10, weight: .medium))
                             .foregroundStyle(statusColor(c.status))
                             .frame(width: 80, alignment: .leading)

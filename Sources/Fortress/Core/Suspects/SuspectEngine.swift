@@ -243,7 +243,7 @@ struct SuspectEngine: Sendable {
         if signals.contains("unsigned") || signals.contains("bad-sign") {
             return [
                 "en": "\(process) is unsigned and contacting \(host)",
-                "fr": "\(process) n’est pas signée et contacte \(host)"
+                "fr": "L’app \(process) n’est pas signée et contacte \(host)"
             ]
         }
         if signals.contains("blocklist") {

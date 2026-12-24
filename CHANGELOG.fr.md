@@ -7,6 +7,13 @@ Les versions **0.1.0–0.1.3** restent détaillées en anglais dans [CHANGELOG.m
 
 ## [Non publié]
 
+### Corrigé
+
+- **Libellés français dans Fortress** — le sens d’une règle et l’état d’une connexion sont traduits au lieu d’afficher la valeur brute (`outgoing`, `established`), dans l’inspecteur, l’historique et le détail d’une règle.
+- **Titre d’un suspect** — « L’app X n’est pas signée et contacte Y » se lit bien quel que soit le nom de l’app.
+- **Légende de la carte** — « 1 flux actif » au singulier.
+- **Suggestions de règles** — « Autoriser » et « Refuser » tiennent sur une ligne à toutes les tailles de texte.
+
 ## [0.1.5] - 2026-09-18
 
 Le chat direct **Demander** (Ollama + MLX) est de nouveau fiable : les modèles locaux ne partent plus en boucle de faux « raisonnement », les réponses s’affichent correctement, **Arrêter** coupe vraiment le flux, et le fil reste collé au composer sans doublon sur le premier message.

@@ -212,7 +212,8 @@ struct FortressRulesView: View {
             }
         }
         .padding(10)
-        .frame(width: 200, alignment: .leading)
+        // Wide enough for « Autoriser » / « Refuser » on one line at every font scale.
+        .frame(width: 90 + 130 * AppFontScale.current, alignment: .leading)
         .background(PrismTheme.surface.opacity(0.45))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -329,7 +330,7 @@ struct FortressRulesView: View {
             if let port = rule.remotePort, port > 0 { field(L10n.port, "\(port)") }
             field(L10n.action, actionLabel(rule.action))
             field(L10n.scope, scopeLabel(rule.scope))
-            field(L10n.direction, rule.direction.rawValue)
+            field(L10n.direction, L10n.ruleDirection(rule.direction))
             field(L10n.priority, "\(rule.priority)")
             field(L10n.status, rule.enabled ? L10n.enabled : L10n.disabled)
             if let notes = rule.notes, !notes.isEmpty { field(L10n.notes, notes) }

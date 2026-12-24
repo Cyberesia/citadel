@@ -88,7 +88,7 @@ struct FortressInspector: View {
             }
             detailRow(L10n.port, "\(stream.remotePort)")
             detailRow(L10n.protocolLabel, stream.protocolName.uppercased())
-            detailRow(L10n.status, stream.status.rawValue)
+            detailRow(L10n.status, L10n.connectionStatus(stream.status.rawValue))
             detailRow(L10n.rateDown, FortressFormat.bytesPerSec(stream.rateIn))
             detailRow(L10n.rateUp, FortressFormat.bytesPerSec(stream.rateOut))
             if let geo = stream.geo {
